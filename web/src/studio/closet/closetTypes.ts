@@ -1,6 +1,8 @@
 // Данные фото-гардероба: вещи, сохранённые образы и фото пользователя.
 // Отдельная модель от старого 3D-гардероба (types.ts): свои слоты, обувь и аксессуары, общие типы shared/ не меняются.
 
+import type { Shape } from './photo/texture';
+
 export type Slot = 'outerwear' | 'tops' | 'bottoms' | 'shoes' | 'accessories';
 
 export const SLOTS: { id: Slot; label: string; one: string }[] = [
@@ -28,6 +30,13 @@ export interface ClosetItem {
   favorite: boolean;
   createdAt: number;
   demo?: boolean;
+  /** Фото, из которого вырезана вещь. */
+  original?: Blob;
+  /** Выкройка (photo/templates.json) и ткань с фото: вместе это 3D-версия вещи. */
+  shape?: Shape;
+  texture?: Blob;
+  /** Фото уже разбирали. Второй раз при открытии сайта этого делать не нужно. */
+  examined?: boolean;
   /** Главные цвета вещи, считаются по фото один раз. */
   colors?: string[];
   /** Дни, когда вещь носили, как Date.now() в полдень этого дня. */

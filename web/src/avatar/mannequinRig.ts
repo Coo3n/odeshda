@@ -7,7 +7,7 @@ import {
   Bone, BufferAttribute, BufferGeometry, CanvasTexture, Color,
   DoubleSide, Euler, Float32BufferAttribute, Group, Matrix4, Mesh,
   MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry,
-  Quaternion, RepeatWrapping, Scene, Skeleton, SkinnedMesh, SRGBColorSpace,
+  Quaternion, RepeatWrapping, Scene, Skeleton, SkinnedMesh, SRGBColorSpace, TextureLoader,
   Uint16BufferAttribute, Uint32BufferAttribute, Vector2, Vector3,
 } from 'three';
 import { createStudioRenderer, type StudioRenderer, type StudioRendererOptions } from './studioRenderer';
@@ -1878,10 +1878,21 @@ export async function createMannequinRig(host: HTMLElement, options: StudioRende
 
     if (garment.meshUrl) {
       const resolvedUrl = resolveGarmentGlbUrl(garment.meshUrl, activeGender);
+      // The cloth of a photographed garment is a separate picture. Without it the mesh keeps its plain colour.
+      const cloth = garment.textureUrl
+        ? new TextureLoader().loadAsync(garment.textureUrl).then(texture => {
+            texture.flipY = false;
+            return texture;
+          }, () => null)
+        : Promise.resolve(null);
       gltfLoader.load(
         resolvedUrl,
-        gltf => {
-          if (disposed || entry.loadToken !== token || genderRigs[activeGender] !== activeRig) return;
+        async gltf => {
+          const clothTexture = await cloth;
+          if (disposed || entry.loadToken !== token || genderRigs[activeGender] !== activeRig) {
+            clothTexture?.dispose();
+            return;
+          }
           gltf.scene.updateMatrixWorld(true);
           const createdMaterials: MeshStandardMaterial[] = [];
 
@@ -1889,6 +1900,7 @@ export async function createMannequinRig(host: HTMLElement, options: StudioRende
             if (!(node as Mesh).isMesh) return;
             const srcMesh = node as Mesh;
             const srcMat = srcMesh.material as MeshStandardMaterial;
+            if (clothTexture) srcMat.map = clothTexture;
             if (srcMat.map) {
               srcMat.map.colorSpace = SRGBColorSpace;
               srcMat.map.anisotropy = maxAnisotropy;
@@ -2137,7 +2149,7 @@ export async function createMannequinRig(host: HTMLElement, options: StudioRende
       const current = worn[category];
       const next = wanted[category];
       const matches = (entry: WornGarment) => next && next.id === entry.id &&
-        next.color === entry.garment.color && next.meshUrl === entry.garment.meshUrl;
+        next.color === entry.garment.color && next.meshUrl === entry.garment.meshUrl && next.textureUrl === entry.garment.textureUrl;
       if (current && matches(current)) continue;
       const cached = alternate[category];
       const reuse = cached && matches(cached) ? cached : null;

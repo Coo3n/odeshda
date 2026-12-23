@@ -89,6 +89,23 @@ export function Closet() {
         setItems(list => list.map(x => (x.id === item.id ? next : x)));
         void store.saveItem(next);
       }
+      // Вещи, добавленные до появления 3D по фото, разбираем один раз при открытии.
+      for (const item of i.filter(x => !x.demo && !x.examined && x.picture instanceof Blob && ['tops', 'bottoms', 'outerwear'].includes(x.slot))) {
+        const { readPhoto } = await import('./photo');
+        const pieces = await readPhoto(item.picture as Blob, item.slot).catch(() => null);
+        if (!pieces) break;
+        const piece = pieces.find(x => x.slot === item.slot) ?? pieces[0];
+        const texture = await piece?.texture(piece.shape).catch(() => undefined);
+        setItems(list => list.map(x => {
+          if (x.id !== item.id) return x;
+          const next: ClosetItem = piece && texture
+            ? { ...x, picture: piece.cutout, original: item.picture as Blob, slot: piece.slot, shape: piece.shape, kind: piece.kind, texture, examined: true, colors: undefined }
+            : { ...x, examined: true };
+          void store.saveItem(next);
+          return next;
+        }));
+        if (texture) say(`«${item.name}»: 3D готово`);
+      }
     });
     getRenderer().then(r => setCanGenerate(r !== null));
   }, []);
@@ -203,8 +220,14 @@ export function Closet() {
     setItems(list => [...added, ...list]);
     setOpen(null);
     if (view !== 'wardrobe') go('wardrobe');
-    setCat(added[0]?.slot ?? 'all');
+    setCat('all');
     say(added.length === 1 ? 'Вещь в шкафу' : `В шкафу +${added.length}`);
+    // Сразу надеваем новое, чтобы увидеть его на модели.
+    const outfit = Object.fromEntries([...added].reverse().filter(i => i.texture).map(i => [i.slot, i.id]));
+    if (Object.keys(outfit).length) {
+      change({ ...selection, ...(outfit.tops && !outfit.outerwear ? { outerwear: undefined } : {}), ...outfit });
+      setStage('model');
+    }
     for (const item of added) {
       void store.saveItem(item);
       pictureColors(item.picture).then(colors => updateItem({ ...item, colors }), () => {});

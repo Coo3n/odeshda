@@ -4,6 +4,7 @@ import { MannequinAvatar, type AvatarCaptureHandle } from '../../avatar/Mannequi
 import { DEMO_WARDROBE } from '../../data/demoWardrobe';
 import type { BodyProfile } from '../../services/bodyProfile';
 import type { Category, Garment } from '../../types';
+import { pictureUrl } from './ClosetParts';
 import type { ClosetItem } from './closetTypes';
 
 const LAYERS: Category[] = ['bottoms', 'tops', 'outerwear'];
@@ -16,8 +17,20 @@ export const MODELS: { id: string; label: string; body: BodyProfile; portrait: b
   { id: 'girl', label: 'девушка', body: { gender: 'female', heightCm: 170, weightKg: 57 }, portrait: false },
 ];
 
-/** 3D-версия вещи для модели. Есть у встроенных вещей, у своих фото её пока нет. */
+/** 3D-версия вещи: готовая у встроенных, а у своих выкройка с тканью, снятой с фото. */
 export function garmentOf(item: ClosetItem): Garment | undefined {
+  if (item.shape && item.texture && (item.slot === 'tops' || item.slot === 'bottoms' || item.slot === 'outerwear')) {
+    return {
+      id: item.id,
+      name: item.name,
+      category: item.slot,
+      status: 'ready',
+      color: item.colors?.[0],
+      meshUrl: `${import.meta.env.BASE_URL}garment-templates/${item.shape}/garment_{gender}.glb`,
+      textureUrl: pictureUrl(item.texture),
+      sleeve: item.shape === 'tank' ? 'none' : undefined,
+    };
+  }
   const garment = item.demo ? DEMO_WARDROBE.find(g => g.id === item.id.replace('demo-', 'g-')) : undefined;
   // Сайт может лежать не в корне домена, поэтому путь считается от базового адреса.
   return garment && { ...garment, meshUrl: garment.meshUrl?.replace(/^\//, import.meta.env.BASE_URL) };
@@ -37,7 +50,7 @@ export default function ModelStage({ items, model, captureRef }: { items: Closet
     return () => media.removeEventListener('change', onChange);
   }, []);
   const person = MODELS.find(m => m.id === model) ?? MODELS[0];
-  const key = items.map(i => i.id).join('|');
+  const key = items.map(i => `${i.id}:${i.shape ?? ''}:${i.texture?.size ?? 0}`).join('|');
   const garments = useMemo(
     () => items.map(garmentOf).filter((g): g is Garment => Boolean(g)).sort((a, b) => LAYERS.indexOf(a.category) - LAYERS.indexOf(b.category)),
     // Новый массив с теми же вещами не должен переодевать модель.
