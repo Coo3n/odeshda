@@ -61,6 +61,8 @@ export interface Garment {
   color?: string;
   /** Fitted 3D mesh from the backend. Not used until the real avatar viewer exists. */
   meshUrl?: string;
+  /** Cloth for a mesh that comes without its own texture (public/garment-templates). */
+  textureUrl?: string;
   // Shape hints for the placeholder mannequin only (avatar/mannequinRig.ts).
   sleeve?: 'long' | 'short' | 'none';
   length?: 'long' | 'short';
