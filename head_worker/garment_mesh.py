@@ -104,6 +104,11 @@ def smooth(x):
     return t * t * (3 - 2 * t)
 
 
+def around_body(a):
+    """Spread the photo over the arc of the hip. A flat projection smears its outer edge."""
+    return 0.45 * a + 0.55 * np.arcsin(np.clip(a, -1, 1)) / (np.pi * 0.5)
+
+
 def ring(n):
     angle = np.linspace(-np.pi / 2, np.pi / 2, n + 1)
     return np.sin(angle), np.maximum(0, np.cos(angle)) ** 0.81
@@ -163,21 +168,21 @@ class Draft:
             self.ease += 1
 
     def add(self, name, panels):
-        """Map visible fabric directly to the photograph and the reverse to a clean swatch."""
+        """Map the front to the photograph and the reverse to its cleaned copy, in the same coordinates."""
+        # Atlas columns: see make_material in garment_pipeline.py.
+        front_width, back_width = (0.6, 0.2) if self.p.hood else (0.75, 0.25)
         vertices, uv, faces = [], [], []
         offset = 0
         for sign, points, u, v in panels:
             m, n = points.shape[:2]
             vertices.append(points.reshape(-1, 3))
             if name == "hood":
-                # Reserve the unused ankle end of the reverse atlas for the lining.
-                u = np.linspace(0.755, 0.995, n)
+                u = np.linspace(0.805, 0.995, n)
                 v = np.linspace(0.71, 0.99, m)[:, None]
             elif sign < 0:
-                u = 0.875 + 0.109 * points[..., 0] / 350
-                v = (1580 - points[..., 1]) / 1600
+                u = front_width + back_width * np.clip(u, 0.01, 0.99)
             else:
-                u = 0.75 * np.clip(u, 0.004, 0.996)
+                u = front_width * np.clip(u, 0.004, 0.996)
             uv.append(np.stack(np.broadcast_arrays(u, 1 - np.clip(v, 0.004, 0.996)), -1).reshape(-1, 2))
             i = np.arange(m * n).reshape(m, n)[:-1, :-1].ravel() + offset
             f = np.vstack([np.column_stack([i, i + n, i + 1]), np.column_stack([i + 1, i + n, i + n + 1])])
@@ -336,7 +341,7 @@ class Draft:
             # Blend linear arc coordinates with projected X near the sides.
             # Pure projection collapses texels into a horizontal smear on a turned garment.
             side_arc = np.arcsin(a) / (np.pi * 0.5)
-            side_coordinate = 0.82 * a + 0.18 * side_arc
+            side_coordinate = 0.68 * a + 0.32 * side_arc
             side_zone = smooth((abs(a) - 0.58) / 0.24)
             correction = np.ones_like(a)
             np.divide(side_coordinate, a, out=correction, where=abs(a) > 0.002)
@@ -504,10 +509,10 @@ class Draft:
             116 * lateral + overlap, 1544 - 90 * front**2 + 24 * back, 150 * front - 140 * back**0.80 + 9
         )
         shoulder = xyz(
-            137 * lateral + overlap, 1528 - 85 * front**2 - 74 * back, 132 * front - 215 * back**0.43 + 18
+            137 * lateral + overlap, 1528 - 85 * front**2 - 74 * back, 132 * front - 186 * back**0.43 + 18
         )
         lower = xyz(
-            159 * lateral + overlap, 1514 - 65 * front - 219 * back**2, 106 * front - 220 * back**0.42 + 4
+            159 * lateral + overlap, 1514 - 65 * front - 205 * back**2, 106 * front - 172 * back**0.42 + 4
         )
         attachment = xyz(
             90 * lateral + overlap, 1510 - 44 * front**2 - 16 * back, 108 * front - 86 * back + 4
@@ -545,7 +550,7 @@ class Draft:
             seat = np.exp(-(((y - 862) / 100) ** 2))
             panel = xyz(a * radius, y, mid + c ** (1 - 0.43 * seat) * (depth - mid + sign * seat * 4))
             start[sign] = panel[-1]
-            panels.append((sign, panel, 0.5 + a * p.span(v) * 0.982 / self.photo_width, v + 0.014))
+            panels.append((sign, panel, 0.5 + around_body(a) * p.span(v) * (0.982 if skirt else 0.94) / self.photo_width, v + 0.014))
         self.add("skirt" if skirt else "waistband", panels)
         if skirt:
             return
@@ -582,10 +587,11 @@ class Draft:
             for sign in (1, -1):
                 z = cz[:, None] + sign * c * (rz + crease)
                 tube = xyz(side * x, y, z)
-                seam = start[sign][48:] if side > 0 else start[sign][48::-1]
+                half = slice(48, None) if side > 0 else slice(48, None, -1)
+                seam, rim = start[sign][half], radius[-1][half]
                 tube += (seam - tube[0]) * (1 - transition[..., None])
-                u = 0.5 + side * (gap + (0.5 + 0.48 * a) * (p.span(v) - gap)) / self.photo_width
-                u += (0.5 + seam[:, 0] / radius[-1, 0] * p.span(0.25) * 0.982 / self.photo_width - u[0]) * (
+                u = 0.5 + side * (gap + (0.5 + 0.465 * around_body(a)) * (p.span(v) - gap)) / self.photo_width
+                u += (0.5 + around_body(seam[:, 0] / rim) * p.span(0.25) * 0.94 / self.photo_width - u[0]) * (
                     1 - transition
                 )
                 if side < 0:
