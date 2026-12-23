@@ -65,17 +65,12 @@ export function ItemCell({ item, worn, onToggle, onFavorite, onRemove, index }: 
           <img src={pictureUrl(item.picture)} alt="" loading="lazy" draggable={false} />
         </span>
         <span className="od-cell__name">{item.name}</span>
-        <span className="od-cell__meta">{wearText(item)}</span>
+        {item.worn?.length ? <span className="od-cell__meta">{wearText(item)}</span> : null}
       </button>
       <span className="od-cell__tags">
         {worn && <span className="od-tag od-tag--on">надето</span>}
         {item.kind === 'worn' && <span className="od-tag">на мне</span>}
       </span>
-      {item.colors && (
-        <span className="od-cell__dots" aria-hidden="true">
-          {item.colors.map(c => <i key={c} style={{ background: c }} />)}
-        </span>
-      )}
       <div className="od-cell__tools">
         <button className={`od-mini${item.favorite ? ' is-on' : ''}`} onClick={onFavorite} aria-label="В избранное" aria-pressed={item.favorite}>
           <Heart size={14} fill={item.favorite ? 'currentColor' : 'none'} />
@@ -130,7 +125,7 @@ export function lookParts(look: Look, items: ClosetItem[]) {
 }
 
 export function LookCover({ look, items }: { look: Look; items: ClosetItem[] }) {
-  const cover = look.renders.front ?? Object.values(look.renders)[0];
+  const cover = look.renders.front ?? Object.values(look.renders)[0] ?? look.cover;
   if (cover) return <img className="od-cover" src={pictureUrl(cover)} alt="" />;
   return (
     <span className="od-cover od-cover--mini">
