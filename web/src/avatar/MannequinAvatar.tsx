@@ -44,7 +44,8 @@ export function MannequinAvatar({
 }: MannequinAvatarProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [rig, setRig] = useState<MannequinRig | null>(null);
-  const [forceWebGL, setForceWebGL] = useState(false);
+  // The garment fit is checked with WebGL, so the mirror always uses it. One retry covers a lost graphics context.
+  const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
 
   useImperativeHandle(ref, () => ({
@@ -56,12 +57,12 @@ export function MannequinAvatar({
     const { signal } = controller;
     let active: MannequinRig | undefined;
     const retry = () => {
-      if (!signal.aborted) {
-        setRig(null);
-        setForceWebGL(true);
-      }
+      if (signal.aborted) return;
+      setRig(null);
+      if (attempt === 0) setAttempt(1);
+      else setFailed(true);
     };
-    createMannequinRig(hostRef.current!, { signal, forceWebGL, onDeviceLost: retry }).then(next => {
+    createMannequinRig(hostRef.current!, { signal, forceWebGL: true, onDeviceLost: retry }).then(next => {
       if (signal.aborted) {
         next.dispose();
         return;
@@ -72,15 +73,14 @@ export function MannequinAvatar({
     }).catch(error => {
       if (signal.aborted) return;
       console.warn('Could not start the 3D mirror', error);
-      if (!forceWebGL) retry();
-      else setFailed(true);
+      retry();
     });
     return () => {
       controller.abort();
       active?.dispose();
       onReadyChange(false);
     };
-  }, [onReadyChange, forceWebGL]);
+  }, [onReadyChange, attempt]);
 
   useEffect(() => rig?.setDetail(detail), [rig, detail]);
   useEffect(() => rig?.setMood(mood), [rig, mood]);
@@ -94,7 +94,7 @@ export function MannequinAvatar({
 
   return (
     <div ref={hostRef} style={{ position: 'absolute', top: 0, left: 0, bottom: 0, right: insetRight }}>
-      {failed ? <div className="kit-avatar-fallback">3D preview unavailable in this browser</div> : null}
+      {failed ? <div className="kit-avatar-fallback">Этот браузер не показывает 3D</div> : null}
     </div>
   );
 }

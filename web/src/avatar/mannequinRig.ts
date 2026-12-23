@@ -4,7 +4,7 @@
 // - Matches the body to the neck colour and fits the head and clothing to the same skeleton.
 
 import {
-  Bone, BufferAttribute, BufferGeometry, CanvasTexture, Color, ShadowMaterial,
+  Bone, BufferAttribute, BufferGeometry, CanvasTexture, Color,
   DoubleSide, Euler, Float32BufferAttribute, Group, Matrix4, Mesh,
   MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry,
   Quaternion, RepeatWrapping, Scene, Skeleton, SkinnedMesh, SRGBColorSpace,
@@ -29,7 +29,7 @@ import { levelOnFloor, measureSoles, type SoleLine } from './standingFeet';
 
 const FIGURE_TOTAL_HEIGHT = 1.84;
 
-const DEFAULT_SKIN_COLOR = '#E2D8CE';
+const DEFAULT_SKIN_COLOR = '#D2C4B7';
 const FALLBACK_FABRIC_COLOR = '#9C958B';
 const FADE_MS = 150;
 
@@ -1572,6 +1572,44 @@ function updateBodyTriangleVisibility(gm: GenderMannequin, mask: number) {
   bodyMesh.geometry.setIndex(new Uint32BufferAttribute(filtered, 1));
 }
 
+/**
+ * Draw only the part of a top that shows outside the jacket over it: the neckline, the open front and the hem.
+ * Folds in the covered part would otherwise poke through the jacket's seams.
+ */
+function hideCoveredTop(top: WornGarment | undefined, jacket: WornGarment | undefined) {
+  if (!top) return;
+  const isSleeve = (mesh: SkinnedMesh) => /^(sleeve|cuff)/.test(mesh.name);
+  const covering = jacket?.has3dGlb && jacket.records.some(({ mesh }) => isSleeve(mesh)) ? jacket.records : null;
+  let hem = Infinity;
+  for (const { mesh, pristinePos } of covering ?? []) {
+    if (isSleeve(mesh)) continue;
+    for (let i = 1; i < pristinePos.length; i += 3) hem = Math.min(hem, pristinePos[i]);
+  }
+  for (const { mesh, pristinePos } of top.records) {
+    if (isSleeve(mesh)) {
+      mesh.visible = !covering;
+      continue;
+    }
+    if (mesh.name !== 'bodice') continue;
+    const full: BufferAttribute | null = mesh.userData.fullIndex ??= mesh.geometry.index;
+    if (!full) continue;
+    if (!covering) {
+      if (mesh.geometry.index !== full) mesh.geometry.setIndex(full);
+      continue;
+    }
+    const hidden = (i: number) => {
+      const y = pristinePos[3 * i + 1];
+      return Math.abs(pristinePos[3 * i]) > 0.11 && y > hem + 0.03 && y < 1.44;
+    };
+    const kept: number[] = [];
+    for (let i = 0; i < full.count; i += 3) {
+      const [a, b, c] = [full.getX(i), full.getX(i + 1), full.getX(i + 2)];
+      if (!hidden(a) || !hidden(b) || !hidden(c)) kept.push(a, b, c);
+    }
+    mesh.geometry.setIndex(new Uint32BufferAttribute(kept, 1));
+  }
+}
+
 function fitLayer(entry: WornGarment | undefined, body: LayerContour, girth: number,
   bottoms?: LayerContour, top?: LayerContour) {
   if (!entry?.records.length || !entry.has3dGlb) return;
@@ -1646,16 +1684,6 @@ export async function createMannequinRig(host: HTMLElement, options: StudioRende
 
   const root = new Group();
   scene.add(root);
-
-  // The key light casts onto a transparent floor. A small contact shadow
-  // anchors the shoes as the model turns against the room photograph.
-  const floor = new Mesh(new PlaneGeometry(7, 7), new ShadowMaterial({
-    opacity: .31, transparent: true, depthWrite: false, color: 0x15141d,
-  }));
-  floor.receiveShadow = true;
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -.002;
-  scene.add(floor);
 
   const girthGroup = new Group();
   root.add(girthGroup);
@@ -1768,6 +1796,8 @@ export async function createMannequinRig(host: HTMLElement, options: StudioRende
       const bottoms = fitLayer(worn.bottoms, body, bodyGirth);
       const top = fitLayer(worn.tops, body, bodyGirth, bottoms);
       fitLayer(worn.outerwear, body, bodyGirth, bottoms, top);
+
+      hideCoveredTop(worn.tops, worn.outerwear);
 
       // Measure once when the outfit or profile changes, independently of
       // the current webcam pose. Keep live tracking and its blend intact.
@@ -2001,7 +2031,7 @@ export async function createMannequinRig(host: HTMLElement, options: StudioRende
 
   for (const g of ['male', 'female'] as Gender[]) {
     gltfLoader.load(
-      `/mannequins/${g}_realistic.glb`,
+      `${import.meta.env.BASE_URL}mannequins/${g}_realistic.glb`,
       gltf => {
         if (disposed) return;
         const gm = parseGenderMannequinGlb(g, gltf.scene, skinMat);
@@ -2465,8 +2495,6 @@ export async function createMannequinRig(host: HTMLElement, options: StudioRende
           if ((node as Mesh).isMesh) (node as Mesh).geometry.dispose();
         });
       }
-      floor.geometry.dispose();
-      floor.material.dispose();
       lights.dispose();
       skinMat.dispose();
       wovenNormalTex.dispose();
