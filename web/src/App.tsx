@@ -5,6 +5,7 @@ import { Spinner } from './components/core/Spinner';
 import { TextButton } from './components/core/TextButton';
 import { BodyProfileError, loadBodyProfile, type BodyProfile } from './services/bodyProfile';
 import { loadAccountMood } from './services/preferences';
+import { Closet } from './studio/closet/Closet';
 import { Studio, type StudioProps } from './studio/Studio';
 import type { Mood } from './types';
 
@@ -79,8 +80,25 @@ function SignedInStudio(props: Omit<StudioProps, 'savedBodyProfile' | 'savedMood
   return <Studio {...props} savedBodyProfile={load.profile} savedMood={load.mood} />;
 }
 
-/** Waits until Auth0 knows who is signed in, then shows the studio for that session. */
+/** Главный экран — фото-гардероб. Старая 3D-примерка открывается по адресу #3d. */
 export function App() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  if (hash !== '#3d') return <Closet onOpen3d={() => (window.location.hash = '3d')} />;
+  return (
+    <>
+      <StudioApp />
+      <a className="od-back" href="#">← Гардероб</a>
+    </>
+  );
+}
+
+/** Waits until Auth0 knows who is signed in, then shows the studio for that session. */
+function StudioApp() {
   const { isLoading, session, signInError, signIn, signOut, getIdToken } = useSession();
 
   // This takes a moment after a sign-in redirect. Without the wait, a signed-in user would first see the demo studio.
