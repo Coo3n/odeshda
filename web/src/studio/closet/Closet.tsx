@@ -18,7 +18,7 @@ type Open = { kind: 'add'; files: File[] } | { kind: 'compare'; pair: Look[] } |
 type Cat = Slot | 'all' | 'fav';
 type Sort = 'new' | 'stale' | 'often';
 
-const ACCENT = '#FF4F00';
+const ACCENT = '#B4BD9E';
 const START: Selection = { tops: 'demo-hoodie', bottoms: 'demo-trouser' };
 const VIEWS: { id: View; label: string }[] = [
   { id: 'wardrobe', label: 'гардероб' },

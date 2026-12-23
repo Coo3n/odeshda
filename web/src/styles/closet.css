@@ -1,5 +1,5 @@
 /* .одежда — дизайн-система фото-гардероба.
-   Белая витрина с волосяной сеткой, огромные серые слова категорий, плавающие пилюли и один сочный оранжевый.
+   Белая витрина с волосяной сеткой, огромные серые слова категорий, плавающие пилюли и один приглушённый цвет лишайника.
    Шрифты: Inter Tight (кириллица, от 400 до 900) и JetBrains Mono для цифр и служебных подписей. */
 
 :root {
@@ -11,8 +11,10 @@
   --ink-2: #55554F;
   --ink-3: #A3A39E;
   --line: #E0E0DC;
-  --accent: #FF4F00;
+  /* Лишайник: приглушённый серо-зелёный. --accent для заливок, --accent-text для мелкого текста и обводок. */
+  --accent: #B4BD9E;
   --accent-ink: #0B0B0B;
+  --accent-text: #616B49;
   --scrim: rgba(244, 244, 242, .72);
   --shadow: 0 18px 50px -24px rgba(0, 0, 0, .35);
 
@@ -33,6 +35,7 @@
   --ink-2: #A6A6A0;
   --ink-3: #5C5C58;
   --line: #222220;
+  --accent-text: #B4BD9E;
   --scrim: rgba(11, 11, 11, .72);
   --shadow: 0 18px 50px -20px rgba(0, 0, 0, .9);
   color-scheme: dark;
@@ -44,7 +47,7 @@ body { overflow-x: clip; }
 .od { min-height: 100dvh; background: var(--bg); color: var(--ink); font: 500 15px/1.45 var(--sans); -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
 .od button, .od-sheet button { font: inherit; color: inherit; cursor: pointer; }
 .od button:disabled, .od-sheet button:disabled { cursor: default; opacity: .35; }
-.od :focus-visible, .od-sheet :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.od :focus-visible, .od-sheet :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .od img { -webkit-user-drag: none; }
 
 /* Текст */
@@ -67,8 +70,8 @@ button:hover > .od-roll span, a:hover > .od-roll span { transform: translateY(-1
 .od-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg) !important; font: 700 15px var(--sans) !important; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; transition: transform .2s var(--ease), background .2s, box-shadow .2s; }
 .od-btn:hover:not(:disabled) { transform: translateY(-1px); }
 .od-btn:active:not(:disabled) { transform: scale(.96); }
-.od-btn--accent { background: var(--accent); color: var(--accent-ink) !important; box-shadow: 0 14px 34px -14px var(--accent); }
-.od-btn--accent:hover:not(:disabled) { box-shadow: 0 18px 40px -12px var(--accent); }
+.od-btn--accent { background: var(--accent); color: var(--accent-ink) !important; }
+.od-btn--accent:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
 .od-btn--big { height: 56px; padding: 0 30px; font-size: 16px !important; }
 .od-btn--line { background: transparent; color: var(--ink) !important; box-shadow: inset 0 0 0 1.5px var(--ink); }
 .od-round { display: inline-grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--pill); transition: background .2s, transform .2s var(--pop); }
@@ -87,7 +90,7 @@ button:hover > .od-roll span, a:hover > .od-roll span { transform: translateY(-1
 .od-seg button { position: relative; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; font: 600 14px var(--sans) !important; color: var(--ink-3) !important; transition: all .25s var(--ease); white-space: nowrap; }
 .od-seg button.is-on { background: var(--surface); color: var(--ink) !important; box-shadow: 0 2px 10px -4px rgba(0, 0, 0, .25); }
 .od-seg--sm button { height: 30px; padding: 0 12px; font-size: 12.5px !important; }
-.od-dot { position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.od-dot { position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-text); }
 .od-tag { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--pill); font: 600 12px var(--sans); white-space: nowrap; }
 .od-tag--on { background: var(--accent); color: var(--accent-ink); }
 .od-tag--solid { background: var(--ink); color: var(--bg); height: 30px; padding: 0 14px; font-size: 13px; }
@@ -106,7 +109,7 @@ button:hover > .od-roll span, a:hover > .od-roll span { transform: translateY(-1
 .od-nav button { position: relative; height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; font: 600 16px var(--sans) !important; letter-spacing: -.01em; transition: background .2s; }
 .od-nav button:hover { background: var(--pill-2); }
 .od-nav button.is-on { background: var(--surface); }
-.od-nav sup { margin-left: 3px; font: 500 10px var(--mono); color: var(--accent); }
+.od-nav sup { margin-left: 3px; font: 500 10px var(--mono); color: var(--accent-text); }
 .od-ghost-face { position: relative; display: block; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); }
 .od-ghost-face::before, .od-ghost-face::after { content: ''; position: absolute; top: 11px; width: 6px; height: 8px; border-radius: 50%; background: var(--bg); animation: od-blink 5s infinite; }
 .od-ghost-face::before { left: 8px; }
@@ -123,7 +126,7 @@ button:hover > .od-roll span, a:hover > .od-roll span { transform: translateY(-1
 .od-cats button:hover { color: var(--ink-2) !important; }
 .od-cats button.is-on { color: var(--ink) !important; }
 .od-cats sup { font: 500 11px var(--mono); letter-spacing: 0; color: var(--ink-3); }
-.od-cats button.is-on sup { color: var(--accent); }
+.od-cats button.is-on sup { color: var(--accent-text); }
 .od-cats svg { margin-top: .12em; }
 
 .od-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 24px; padding: 10px 0 14px; border-bottom: 1px solid var(--line); }
@@ -229,7 +232,7 @@ button:hover > .od-roll span, a:hover > .od-roll span { transform: translateY(-1
 .od-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin-top: 18px; }
 .od-figure { display: grid; gap: 6px; padding: 22px 20px 20px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .od-figure__n { font: 900 clamp(48px, 7vw, 96px)/.85 var(--sans); letter-spacing: -.06em; }
-.od-figure:first-child .od-figure__n { color: var(--accent); }
+.od-figure:first-child .od-figure__n { color: var(--accent-text); }
 .od-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
 .od-stats .od-figures { grid-column: 1 / -1; }
 .od-stats__block { display: grid; align-content: start; gap: 12px; padding: 28px 0; border-bottom: 1px solid var(--line); }
@@ -246,7 +249,7 @@ button:hover > .od-roll span, a:hover > .od-roll span { transform: translateY(-1
 .od-palette i { width: 34px; height: 34px; }
 
 .od-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 0 24px; padding: 22px 0 30px; border-top: 1px solid var(--line); font: 500 11px var(--mono); color: var(--ink-3); }
-.od-fab { position: fixed; z-index: 25; right: 22px; bottom: 22px; display: grid; place-items: center; width: 62px; height: 62px; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: 0 16px 40px -12px var(--accent); transition: transform .3s var(--pop); }
+.od-fab { position: fixed; z-index: 25; right: 22px; bottom: 22px; display: grid; place-items: center; width: 62px; height: 62px; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink) !important; box-shadow: var(--shadow); transition: transform .3s var(--pop); }
 .od-fab:hover { transform: scale(1.08) rotate(90deg); }
 .od[data-view="looks"] .od-fab, .od[data-view="me"] .od-fab { display: none; }
 
