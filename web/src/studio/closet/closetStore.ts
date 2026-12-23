@@ -2,7 +2,7 @@
 // Временное решение UI до локального хранилища на сервере (PL-2). Интерфейс простой, его легко заменить на API.
 
 import { DEMO_CLOSET } from '../../data/demoCloset';
-import type { ClosetItem, Look, MePhotos } from './closetTypes';
+import { newId, type Angle, type ClosetItem, type Look, type MePhoto } from './closetTypes';
 
 const DB_NAME = 'odeshda-closet';
 const VERSION = 1;
@@ -78,8 +78,14 @@ export async function loadLooks(): Promise<Look[]> {
 export const saveLook = (look: Look) => run('looks', 'readwrite', s => s.put(look));
 export const removeLook = (id: string) => run('looks', 'readwrite', s => s.delete(id));
 
-export const loadMe = async () => ((await run<MePhotos | undefined>('meta', 'readonly', s => s.get('me'))) ?? {});
-export const saveMe = (me: MePhotos) => run('meta', 'readwrite', s => s.put(me, 'me'));
+/** Фото пользователя. Старый формат (по одному на ракурс) переводится в список. */
+export async function loadMe(): Promise<MePhoto[]> {
+  const list = await run<MePhoto[] | undefined>('meta', 'readonly', s => s.get('photos'));
+  if (list) return list;
+  const old = await run<Partial<Record<Angle, Blob>> | undefined>('meta', 'readonly', s => s.get('me'));
+  return Object.entries(old ?? {}).map(([angle, blob], i) => ({ id: newId(), blob: blob!, angle: angle as Angle, createdAt: i }));
+}
+export const saveMe = (photos: MePhoto[]) => run('meta', 'readwrite', s => s.put(photos, 'photos'));
 
 /** Возвращает демо-вещи, если пользователь их удалил. */
 export async function restoreDemo() {

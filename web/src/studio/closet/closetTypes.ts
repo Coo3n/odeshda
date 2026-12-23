@@ -1,15 +1,14 @@
 // Данные фото-гардероба: вещи, сохранённые образы и фото пользователя.
-// Это отдельная модель от 3D-гардероба (types.ts). У неё свои слоты, в том числе обувь и аксессуары,
-// поэтому общие типы из shared/ здесь не меняются.
+// Отдельная модель от старого 3D-гардероба (types.ts): свои слоты, обувь и аксессуары, общие типы shared/ не меняются.
 
 export type Slot = 'outerwear' | 'tops' | 'bottoms' | 'shoes' | 'accessories';
 
 export const SLOTS: { id: Slot; label: string; one: string }[] = [
-  { id: 'outerwear', label: 'Верхняя одежда', one: 'Куртка' },
-  { id: 'tops', label: 'Верх', one: 'Верх' },
-  { id: 'bottoms', label: 'Низ', one: 'Низ' },
-  { id: 'shoes', label: 'Обувь', one: 'Обувь' },
-  { id: 'accessories', label: 'Аксессуары', one: 'Аксессуар' },
+  { id: 'outerwear', label: 'Верхняя одежда', one: 'куртку' },
+  { id: 'tops', label: 'Верх', one: 'верх' },
+  { id: 'bottoms', label: 'Низ', one: 'низ' },
+  { id: 'shoes', label: 'Обувь', one: 'обувь' },
+  { id: 'accessories', label: 'Аксессуары', one: 'аксессуар' },
 ];
 
 export const slotLabel = (slot: Slot) => SLOTS.find(s => s.id === slot)?.label ?? slot;
@@ -17,10 +16,7 @@ export const slotLabel = (slot: Slot) => SLOTS.find(s => s.id === slot)?.label ?
 /** Картинка лежит в браузере как Blob или приходит по адресу (демо-вещи). */
 export type Picture = Blob | string;
 
-/**
- * - flat: вещь сфотографирована отдельно, на ровном фоне.
- * - worn: вещь сфотографирована на пользователе. По такому фото генерация понимает, как вещь сидит.
- */
+/** flat — вещь отдельно на ровном фоне. worn — вещь на пользователе: по такому фото видно, как она сидит. */
 export type PhotoKind = 'flat' | 'worn';
 
 export interface ClosetItem {
@@ -32,6 +28,10 @@ export interface ClosetItem {
   favorite: boolean;
   createdAt: number;
   demo?: boolean;
+  /** Главные цвета вещи, считаются по фото один раз. */
+  colors?: string[];
+  /** Дни, когда вещь носили, как Date.now() в полдень этого дня. */
+  worn?: number[];
 }
 
 export type Selection = Partial<Record<Slot, string>>;
@@ -44,6 +44,9 @@ export const ANGLES: { id: Angle; label: string }[] = [
   { id: 'back', label: 'Сзади' },
 ];
 
+export const OCCASIONS = ['Каждый день', 'Учёба', 'Студия', 'Туса', 'Свидание', 'Спорт', 'Холод'] as const;
+export type Occasion = (typeof OCCASIONS)[number];
+
 export interface Look {
   id: string;
   name: string;
@@ -52,12 +55,33 @@ export interface Look {
   renders: Partial<Record<Angle, Blob>>;
   favorite: boolean;
   createdAt: number;
+  occasions?: Occasion[];
+  worn?: number[];
 }
 
-/** Фото пользователя в полный рост для каждого ракурса. */
-export type MePhotos = Partial<Record<Angle, Blob>>;
+/** Фото пользователя. Их может быть сколько угодно, у каждого свой ракурс. */
+export interface MePhoto {
+  id: string;
+  blob: Blob;
+  angle: Angle;
+  createdAt: number;
+}
 
 export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-export const selectionKey = (selection: Selection) =>
-  SLOTS.map(s => selection[s.id] ?? '-').join('|');
+export const selectionKey = (selection: Selection) => SLOTS.map(s => selection[s.id] ?? '-').join('|');
+
+/** Сегодняшний день как одно число, чтобы два «надел сегодня» за день не считались дважды. */
+export const today = () => {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  return d.getTime();
+};
+
+export const plural = (n: number, one: string, few: string, many: string) => {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+};
