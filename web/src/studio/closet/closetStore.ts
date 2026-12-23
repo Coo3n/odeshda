@@ -24,15 +24,38 @@ function open(): Promise<IDBDatabase> {
 let dbPromise: Promise<IDBDatabase> | null = null;
 const db = () => (dbPromise ??= open());
 
+// Если браузер не даёт IndexedDB (инкогнито, встроенный просмотр), гардероб живёт в памяти до перезагрузки.
+const memory: Record<string, Map<IDBValidKey, unknown>> = { items: new Map(), looks: new Map(), meta: new Map() };
+let inMemory = false;
+export const isTemporary = () => inMemory;
+
+function runInMemory<T>(store: string, act: (s: IDBObjectStore) => IDBRequest<T>): T {
+  const m = memory[store];
+  const fake = {
+    get: (k: IDBValidKey) => ({ result: m.get(k) }),
+    getAll: () => ({ result: [...m.values()] }),
+    put: (v: { id?: string }, k?: IDBValidKey) => (m.set(k ?? v.id!, v), { result: k }),
+    delete: (k: IDBValidKey) => (m.delete(k), { result: undefined }),
+  };
+  return (act(fake as unknown as IDBObjectStore) as unknown as { result: T }).result;
+}
+
 function run<T>(store: string, mode: IDBTransactionMode, act: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return db().then(
+  if (inMemory) return Promise.resolve(runInMemory(store, act));
+  return db().catch(error => {
+    inMemory = true;
+    throw error;
+  }).then(
     d =>
       new Promise<T>((resolve, reject) => {
         const request = act(d.transaction(store, mode).objectStore(store));
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       }),
-  );
+  ).catch(() => {
+    inMemory = true;
+    return runInMemory(store, act);
+  });
 }
 
 export async function loadItems(): Promise<ClosetItem[]> {

@@ -5,7 +5,7 @@ const demo = (id: string, name: string, slot: ClosetItem['slot'], order: number)
   id: `demo-${id}`,
   name,
   slot,
-  picture: `/demo-garments/g-${id}/cutout.png`,
+  picture: `${import.meta.env.BASE_URL}demo-garments/g-${id}/cutout.png`,
   kind: 'flat',
   favorite: false,
   createdAt: 1_000 - order,

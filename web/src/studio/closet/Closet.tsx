@@ -12,7 +12,7 @@ type Open = { kind: 'add'; files: File[] } | { kind: 'me' } | { kind: 'compare' 
 
 const START: Selection = { tops: 'demo-hoodie', bottoms: 'demo-trouser' };
 
-export function Closet({ onOpen3d }: { onOpen3d: () => void }) {
+export function Closet({ onOpen3d }: { onOpen3d?: () => void }) {
   const [items, setItems] = useState<ClosetItem[]>([]);
   const [looks, setLooks] = useState<Look[]>([]);
   const [me, setMe] = useState<MePhotos>({});
@@ -207,9 +207,11 @@ export function Closet({ onOpen3d }: { onOpen3d: () => void }) {
         </a>
         <p className="od-top__tag od-kicker">личный гардероб · локально</p>
         <div className="od-top__actions">
-          <button className="od-ghost" onClick={onOpen3d}>
-            <Box size={16} /> 3D-примерка
-          </button>
+          {onOpen3d && (
+            <button className="od-ghost" onClick={onOpen3d}>
+              <Box size={16} /> 3D-примерка
+            </button>
+          )}
           <button className="od-ghost od-ghost--me" onClick={() => setOpen({ kind: 'me' })}>
             {me.front ? <img src={pictureUrl(me.front)} alt="" /> : <UserRound size={16} />}
             Мои фото
