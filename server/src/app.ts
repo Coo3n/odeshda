@@ -7,6 +7,7 @@ import { parseSpeechRequest, speakCritiqueAtElevenLabs, type SpeakCritique } fro
 import { parseReviewBody, MAX_OUTFIT_IMAGE_BYTES, reviewOutfitAtOpenAi, type ReviewOutfit } from './critics.ts';
 import { registerGarment3dRoutes, type Garment3dRouteOptions } from './garment3dRoutes.ts';
 import { labelGarmentAtOpenAi, MAX_PHOTO_BYTES, PHOTO_TYPES, type LabelGarment } from './garmentLabels.ts';
+import { registerLookRenderRoutes, type LookRenderRouteOptions } from './lookRenderRoutes.ts';
 import { parsePreferences } from './preferences.ts';
 import type { UsersDb } from './usersDb.ts';
 import { parseVoiceSessionRequest, startVoiceSessionAtOpenAi, type StartVoiceSession } from './voice.ts';
@@ -21,6 +22,7 @@ interface AppParts {
   labelGarment?: LabelGarment;
   avatarOptions?: AvatarRouteOptions;
   garment3dOptions?: Garment3dRouteOptions;
+  lookRenderOptions?: LookRenderRouteOptions;
   /** Generates the six outfit notes. Tests can pass a stand-in. */
   reviewOutfit?: ReviewOutfit;
   speakCritique?: SpeakCritique;
@@ -48,11 +50,12 @@ function bearerToken(request: Request): string | null {
  *
  * Every request in this list needs the header "Authorization: Bearer <Auth0 ID token>".
  * The 3D clothes are in garment3dRoutes.ts (/api/garment-3d...): starting a build needs the header too.
+ * The local look render is in lookRenderRoutes.ts (/api/demo/look-render...).
  * Only the routes under /api/demo need no sign-in, so that the demo studio can build a head and 3D clothes.
  * The public tunnel blocks /api/demo (docs/cloudflare-tunnel.md). Their two files say more.
  */
 export function createApp({
-  verifyToken, users, avatarOptions, garment3dOptions, startVoiceSession = startVoiceSessionAtOpenAi,
+  verifyToken, users, avatarOptions, garment3dOptions, lookRenderOptions, startVoiceSession = startVoiceSessionAtOpenAi,
   labelGarment = labelGarmentAtOpenAi, reviewOutfit = reviewOutfitAtOpenAi, speakCritique = speakCritiqueAtElevenLabs,
 }: AppParts) {
   const app = express();
@@ -184,6 +187,7 @@ export function createApp({
   registerAvatarRoutes(app, users, forSignedInUser, avatarOptions);
   registerWardrobeRoutes(app, users, forSignedInUser);
   registerGarment3dRoutes(app, forSignedInUser, garment3dOptions);
+  registerLookRenderRoutes(app, lookRenderOptions);
 
   app.use((_request, response) => {
     response.status(404).json({ error: 'Not found.' });
