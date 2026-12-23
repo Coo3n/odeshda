@@ -1,0 +1,5 @@
+# Everything here is downloaded or generated. The README explains how to get it back.
+.venv/
+vendor/
+weights/
+outputs/

@@ -1,0 +1,10 @@
+:root{
+--blur-scrim:10px;
+--shadow-dock:0 20px 44px -16px rgba(0,0,0,.5);
+--shadow-sheet:0 34px 90px -24px rgba(0,0,0,.6);
+--shadow-pip:0 12px 28px -10px rgba(0,0,0,.5);
+--shadow-cutout:0 5px 6px rgba(12,12,14,.22);
+--shadow-mirror:0 40px 120px -30px rgba(0,0,0,.9);
+--floor-shadow:radial-gradient(ellipse at center,rgba(0,0,0,.42) 0%,rgba(0,0,0,.16) 45%,rgba(0,0,0,0) 72%);
+--shimmer:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 70%); /* @kind other */
+}

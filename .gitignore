@@ -1,0 +1,39 @@
+/.venv/
+/models/
+/node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.log
+
+# OS files (macOS and Windows)
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+
+# Editor and local tool files
+/.idea/
+.vscode/
+.claude/
+*.swp
+*.swo
+*~
+
+# Reference screenshots pasted into Claude Design. They show other products, so they stay out of the public repo.
+/design/uploads/
+# Local test photos for the head build and the clothes build. The selfies show a real person,.
+/selfie_*
+/hoodie.png
+# Keep private outputs from retired head experiments out of Git.
+/experiments/head_lab/
+/experiments/sharp-head/
+
+# Local-only user content
+/private-photos/
+/wardrobe-local/

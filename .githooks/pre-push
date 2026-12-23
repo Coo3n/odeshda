@@ -1,0 +1,10 @@
+#!/bin/sh
+# A local safeguard for everyday work. Only the initial import uses a manual push before activation.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "В основную ветку изменения попадают через Pull Request. Проверьте ветку назначения." >&2
+      exit 1 ;;
+  esac
+done
+exit 0

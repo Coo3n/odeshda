@@ -1,0 +1,39 @@
+<!-- @dsCard group="Components" viewport="700x500" name="Core" subtitle="Buttons, text and icon buttons, input and marks, on paper and on chrome" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Core</title><link rel="stylesheet" href="../../styles.css"><style>.card{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}.pane{display:flex;flex-direction:column;gap:18px;padding:22px;box-sizing:border-box}.c{display:flex;align-items:center;gap:10px;flex-wrap:wrap}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script type="text/babel">
+const SG = window.SupergeilDesignSystem_a3156e;
+const { Button, TextButton, IconButton, Icon, Input, Spinner, Eyebrow, Wordmark, Logo } = SG;
+function Card() {
+  return (
+    <div className="card">
+      <div className="pane sg-paper" data-mood="street">
+        <Eyebrow>On paper</Eyebrow>
+        <div className="c"><Wordmark /></div>
+        <div className="c"><TextButton>Edit avatar</TextButton><IconButton icon="user-round" label="Account" size="sm" /><IconButton icon="user-round" label="Signed in" size="sm" variant="solid" /></div>
+        <div className="c"><IconButton icon="eraser" label="Clear outfit" variant="chrome" size="sm" /><IconButton icon="x" label="Remove" variant="chrome" size="xs" /><IconButton icon="x" label="Close" variant="ghost" size="sm" /></div>
+        <div className="c"><Button variant="solid">Sign in</Button><Button variant="outline">Skip</Button></div>
+        <div className="c"><Button variant="quiet" size="sm" icon="video">Live movement</Button></div>
+        <div className="c"><Button variant="quiet" size="sm" icon="video" aria-pressed="true">Live movement</Button></div>
+        <div className="c"><Logo height={38} /></div>
+      </div>
+      <div className="pane sg-chrome">
+        <Eyebrow>On chrome</Eyebrow>
+        <div className="c"><Button size="lg">Build avatar</Button><Button>Sign in</Button><Button loading>Signing in</Button></div>
+        <div className="c"><Button variant="outline" icon="plus">Add clothes</Button><Button variant="solid">Continue</Button><Button disabled>Build avatar</Button></div>
+        <div className="c"><IconButton icon="plus" label="Add clothes" variant="accent" /><IconButton icon="camera" label="Capture" size="lg" /><IconButton icon="x" label="Close" variant="ghost" size="sm" /><TextButton tone="quiet" icon="webcam">Use webcam</TextButton><TextButton tone="quiet">Enter demo studio</TextButton></div>
+        <div className="c" style={{ alignItems: 'flex-start', gap: 20 }}><Input label="Email" type="email" placeholder="you@example.com" style={{ width: 180 }} /><Input label="Password" type="password" defaultValue="short" error="At least 8 characters" style={{ width: 180 }} /></div>
+        <div className="c" style={{ gap: 16 }}><Eyebrow tone="primary">Face</Eyebrow><Spinner size={12} /><Spinner size={18} /><Icon name="plus" /><Icon name="check" /><Icon name="video" /><Icon name="scan-face" /><Icon name="person-standing" /><Icon name="eraser" /><Icon name="webcam" /></div>
+        <div className="c" style={{ gap: 16 }}><Logo height={34} /><Logo variant="icon" height={40} tile="acid" /><Logo variant="icon" height={40} tile="white" /></div>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Card />);
+</script>
+</body></html>

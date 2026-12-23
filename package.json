@@ -1,0 +1,8 @@
+{
+  "name": "supergeil",
+  "private": true,
+  "description": "Commands for the whole Supergeil demo. The website is in web/ and the local server is in server/. Each has its own package.json.",
+  "scripts": {
+    "dev": "node scripts/dev.mjs"
+  }
+}

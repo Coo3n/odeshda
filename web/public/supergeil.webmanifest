@@ -1,0 +1,5 @@
+{
+  "name": "Supergeil fitting mirror",
+  "short_name": "Supergeil",
+  "icons": [{ "src": "/icon-acid.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

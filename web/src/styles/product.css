@@ -1,0 +1,1158 @@
+/* Rules that the product added. They are not in design/.
+   Keep them in this file: styles.css, tokens/, components/ and kit.css are copies of the design files
+   and are replaced after a design update. */
+
+/* The mirror and the setup cards share the same photograph. The horizontal focus
+   keeps the railing, spotlight or fabric in view when a narrow screen crops it. */
+[data-mood="street"] {
+  --backdrop-image: url("../assets/backdrops/street.webp");
+  --backdrop-focus-x: 12%;
+}
+
+[data-mood="club"] {
+  --backdrop-image: url("../assets/backdrops/club.webp");
+  --backdrop-focus-x: 50%;
+}
+
+[data-mood="gala"] {
+  --backdrop-image: url("../assets/backdrops/gala.webp");
+  --backdrop-focus-x: 79%;
+}
+
+.kit-mirror,
+.sg-backdrops--lg .sg-backdrop__paper {
+  background: var(--paper) var(--backdrop-image) var(--backdrop-focus-x) 60% / cover no-repeat;
+}
+
+.kit-mirror {
+  transition-property: background-color;
+}
+
+/* The Club highlight is 65.5% down the photo. Anchor it to the feet in the
+   avatar's zoom layer and let the photo cover the space above and below it. */
+.kit-mirror[data-mood="club"] .sg-mirror__avatar::before {
+  --floor-inset: calc(var(--mirror-inset-bottom) + (100% - var(--mirror-inset-bottom)) * .03);
+  content: "";
+  position: absolute;
+  left: calc(0px - var(--mirror-inset-right));
+  right: 0;
+  bottom: var(--floor-inset);
+  height: max(calc((100% - var(--floor-inset)) / .655), calc(var(--floor-inset) / .345));
+  translate: 0 34.5%;
+  background: var(--backdrop-image) center 65.5% / cover no-repeat;
+}
+
+/* A narrow crop needs the top of the beam from the right edge of the photo. */
+@media (max-aspect-ratio: 4/5) {
+  .kit-mirror[data-mood="club"] .sg-mirror__avatar {
+    background: var(--backdrop-image) 84% 60% / cover no-repeat;
+  }
+
+  .kit-mirror[data-mood="club"] .sg-mirror__avatar::before {
+    mask-image: linear-gradient(to bottom, transparent, black 45%);
+  }
+}
+
+/* The photograph supplies the floor and light. The build animation still uses the spotlight. */
+.kit-mirror > .sg-mirror__vignette,
+.kit-mirror:not(.sg-mirror--building) > .sg-mirror__spot {
+  display: none;
+}
+
+/* Shown while Auth0 restores the session (App.tsx). */
+.kit-splash {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Error text under action buttons in the setup wizard (Onboarding.tsx) and pop-up sheets (AccountSheet.tsx). */
+.kit-onb__error,
+.kit-sheet__error {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--signal-error);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Guided webcam photos: GuidedFaceCapture.tsx for the face and GuidedBodyCapture.tsx for the body.
+   Each shows a camera preview with guide marks, and one line of instruction below.
+   The kit-guide rules are shared by both. The kit-faceguide and kit-bodyguide rules belong to one guide each. */
+.kit-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  animation: sg-rise var(--dur-slow) var(--ease-out);
+}
+
+/* The hold line closes while the user holds still: a circle around the face, a frame around the body.
+   The guide sets how long that takes. The shape has pathLength="1", so a dash of 1 is the whole line
+   and an offset of 1 hides all of it. */
+.kit-guide__hold {
+  fill: none;
+  stroke: var(--signal-ok);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: kit-guide-hold linear forwards;
+}
+
+@keyframes kit-guide-hold {
+  to { stroke-dashoffset: 0; }
+}
+
+/* A photo was taken: a white flash over the camera picture, like a camera shutter. */
+@keyframes kit-guide-flash {
+  from { opacity: .85; }
+}
+
+/* The check mark in the middle of the camera picture after a photo. */
+.kit-guide__check {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* "translate" and not "transform": the sg-pop animation uses transform to scale the badge. */
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  animation: sg-pop var(--dur-base) var(--ease-pop);
+}
+
+/* Face guide: a round camera preview with a ring of marks around it.
+   This square holds the camera circle and the ring. Everything inside is placed in shares of this square,
+   so its width is the only size to change. */
+.kit-faceguide__stage {
+  position: relative;
+  width: 220px;
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+
+/* The camera picture, cut to a circle and flipped like a mirror. It leaves 12% on each side for the ring. */
+.kit-faceguide__video {
+  position: absolute;
+  left: 12%;
+  top: 12%;
+  width: 76%;
+  height: 76%;
+  border-radius: 50%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  background: var(--chrome-raised);
+}
+
+.kit-faceguide__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.kit-faceguide__mark {
+  stroke: var(--line-strong);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: stroke var(--dur-fast) var(--ease-out);
+}
+
+/* --signal-ok is acid green on the black sheet. In the setup wizard it is white, like every accent there. */
+.kit-faceguide__mark--lit {
+  stroke: var(--signal-ok);
+}
+
+.kit-faceguide__flash {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: var(--white);
+  opacity: 0;
+  pointer-events: none;
+  animation: kit-guide-flash var(--dur-slow) var(--ease-out);
+}
+
+/* Body guide: an upright camera preview with a frame that the whole body must fit in.
+   The preview has the 3:4 shape of the photo. It is as wide as the form, because the user stands two or three
+   metres away. 40vh keeps it inside a low window: the height is then never more than 53% of the window,
+   which leaves room for the hint, the button and the rest of the form. */
+.kit-bodyguide__stage {
+  position: relative;
+  width: min(100%, 40vh);
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--chrome-raised);
+}
+
+/* The camera picture, flipped like a mirror. "cover" shows the same middle part that the photo keeps. */
+.kit-bodyguide__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+/* The drawing of the frame lies over the camera picture. A soft shadow keeps it readable on a bright picture. */
+.kit-bodyguide__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, .6));
+}
+
+/* One corner of the frame. A lit corner changes colour and also gets thicker and solid. So the change shows
+   in the setup wizard too, where --signal-ok is white (see kit-faceguide__mark--lit). */
+.kit-bodyguide__corner {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: .45;
+  transition: stroke var(--dur-fast) var(--ease-out), stroke-width var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.kit-bodyguide__corner--lit {
+  stroke: var(--signal-ok);
+  stroke-width: 5;
+  opacity: 1;
+}
+
+.kit-bodyguide__flash {
+  position: absolute;
+  inset: 0;
+  background: var(--white);
+  opacity: 0;
+  pointer-events: none;
+  animation: kit-guide-flash var(--dur-slow) var(--ease-out);
+}
+
+/* Tooltip of a dot in the small backdrop capsule (BackdropPicker.tsx, size "xs"): a black pill with the
+   backdrop's name, centred above the dot. */
+.sg-backdrop__tip {
+  position: absolute;
+  left: 50%;
+  /* 9px is the distance from the top of a dot to the top of the capsule. The pill floats one step above the capsule. */
+  bottom: calc(100% + 9px + var(--space-2));
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--chrome);
+  color: var(--chrome-ink);
+  font: var(--type-micro);
+  white-space: nowrap;
+  /* The pill must never catch a click or a drag that is meant for the mirror. */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* Keyboard users see the pill while the focus is on the dot. */
+.sg-backdrop:focus-visible .sg-backdrop__tip {
+  opacity: 1;
+}
+
+/* Only a real mouse can hover. On a touch screen "hover" stays on after a tap, and the pill would not go away. */
+@media (hover: hover) {
+  .sg-backdrop:hover .sg-backdrop__tip {
+    opacity: 1;
+  }
+}
+
+/* Message with buttons in the middle of the splash screen, shown when the saved body details do not load (App.tsx). */
+.kit-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 320px;
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.kit-notice__text {
+  margin: 0;
+  font: var(--type-body);
+  text-wrap: balance;
+}
+
+/* Body details form in the setup wizard and account sheet (BodyDetailsForm.tsx). */
+.kit-body-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Two equal columns: the two gender buttons, and the height and weight fields. */
+.kit-body-form__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+/* What voice control did, or why it stopped (Studio.tsx). A pill in the row of the top bar, between the logo and the
+   buttons. Do not move it lower: there it covers the avatar's face.
+   The design system's status captions stay on one line. This one may wrap, because it holds a whole sentence. */
+.kit-voice-caption {
+  position: absolute;
+  top: calc(var(--space-5) + 2px);
+  left: calc(50% - var(--mirror-inset-right, 0px) / 2);
+  transform: translateX(-50%);
+  /* Without a width of its own, an element placed at "left: 50%" can only use the right half of the mirror. */
+  width: max-content;
+  /* 180px on each side stay free for the logo and for the buttons of the top bar. */
+  max-width: min(520px, calc(100% - var(--mirror-inset-right, 0px) - 2 * 180px));
+  white-space: normal;
+  text-align: center;
+  pointer-events: none;
+  animation: sg-fade-in var(--dur-base) var(--ease-out);
+}
+
+/* A narrow screen has no room between the logo and the buttons. There the caption goes below the top bar. */
+@media (max-width: 720px) {
+  .kit-voice-caption {
+    top: calc(var(--space-5) + 48px);
+    max-width: calc(100% - 2 * var(--space-5));
+  }
+}
+
+.kit-floaters {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.kit-floaters__feedback {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* The preview can float next to the avatar. It must not reduce the mirror height. */
+.kit-floaters__feedback .sg-pip {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  max-width: 22vw;
+}
+
+.kit-floaters__group {
+  margin-inline-start: auto;
+}
+
+/* A wide version of the mirror's black sheet, with its own scrolling content. */
+.critics-sheet {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(740px, calc(100% - 2 * var(--mirror-gutter)));
+  max-width: none;
+  max-height: calc(100% - 2 * var(--mirror-gutter));
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.critics-sheet:not([open]) {
+  display: none;
+}
+
+.critics-sheet::backdrop {
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(var(--blur-scrim));
+  backdrop-filter: blur(var(--blur-scrim));
+}
+
+.critics-sheet__head,
+.critics-sheet__body {
+  padding: clamp(12px, 2vw, 18px);
+}
+
+.critics-sheet__head {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.critics-sheet__body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.critics-sheet__body:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
+.critics-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(6px, 2vw, 18px);
+  margin: 4px 4px var(--space-5);
+}
+
+.critics-picker button {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: var(--type-label);
+  cursor: pointer;
+}
+
+.critics-picker__portrait {
+  width: 100%;
+  aspect-ratio: 1;
+  background-size: 300% 200%;
+  background-repeat: no-repeat;
+  border-radius: var(--radius-md);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.critics-picker button:hover,
+.critics-picker button:focus-visible {
+  color: var(--text-primary);
+}
+
+.critics-picker button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.critics-picker button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.critics-picker button[aria-pressed="true"] .critics-picker__portrait {
+  box-shadow: 0 0 0 2px var(--chrome), 0 0 0 4px var(--ring-selected);
+}
+
+.critic-card {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--chrome-raised);
+}
+
+.critic-card__frame {
+  align-self: center;
+  width: 26%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.critic-card__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+.critic-card__head,
+.critic-card__swap,
+.critic-card__pieces,
+.critic-piece,
+.critics-review__status,
+.critics-review__voice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.critic-card__head,
+.critic-card__swap {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.critic-card h3 {
+  margin: 0;
+  font: var(--type-title);
+  letter-spacing: var(--tracking-tight);
+}
+
+.critic-card__head p,
+.critic-card__error,
+.critics-review__status {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font: var(--type-caption);
+}
+
+.critic-card__note {
+  margin: 0;
+  font: var(--type-body);
+  font-size: clamp(15px, 2vw, 18px);
+  overflow-wrap: anywhere;
+}
+
+.critic-card__swap {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.critic-card__pieces {
+  flex: 1;
+  color: var(--text-secondary);
+  font: var(--type-micro);
+}
+
+.critic-piece {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.critic-piece:last-child {
+  color: var(--text-primary);
+}
+
+.critic-piece img,
+.critic-piece span {
+  width: 40px;
+  height: 44px;
+  flex: none;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--tile);
+}
+
+.critics-review__status {
+  margin-top: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.critics-review__voice {
+  margin-left: auto;
+}
+
+.critics-review__voice [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (max-width: 660px) {
+  .critics-picker button {
+    font-size: clamp(10px, 3vw, 13px);
+  }
+
+  .critics-picker__portrait {
+    border-radius: var(--radius-sm);
+  }
+
+  .critic-card {
+    display: block;
+    padding: var(--space-3);
+  }
+
+  .critic-card__frame {
+    float: left;
+    width: 56px;
+    margin-right: var(--space-3);
+  }
+
+  .critic-card__content {
+    display: block;
+  }
+
+  .critic-card__head {
+    min-height: 76px;
+  }
+
+  .critic-card h3 {
+    font: var(--type-subtitle);
+  }
+
+  .critic-card__note {
+    clear: both;
+    padding: var(--space-3) 0;
+  }
+
+  .critic-card__pieces,
+  .critic-card__swap .sg-btn {
+    flex-basis: 100%;
+  }
+
+  .critic-piece {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* Account button (AccountButton.tsx): the user's 3D face lies over the user icon and covers it.
+   The face element takes the button's own background, so the icon does not show around the head. */
+.kit-account {
+  position: relative;
+}
+
+.kit-account__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: inherit;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.kit-account__face[data-drawn] {
+  opacity: 1;
+}
+
+/* Explainer bubbles (src/explainer/): small black speech bubbles with an arrow. They tell the audience of the demo
+   what the app is doing right now. The design system has no such bubble.
+
+   A bubble has one of three places: "build", "avatar" or "wardrobe" (explainerBubbles.ts). Nothing is measured in
+   JavaScript. Each place below positions the bubble against the element that Studio.tsx draws it in, and moves
+   the arrow to the edge that faces the thing the bubble is about. */
+.kit-explainer {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 300px;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pip);
+  /* A bubble must never catch a click or a drag that is meant for the mirror or the dock. */
+  pointer-events: none;
+  animation: sg-rise var(--dur-slow) var(--ease-out);
+}
+
+/* The arrow: a small square in the bubble's colour, turned by 45 degrees. Half of it sticks out of the bubble. */
+.kit-explainer::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--chrome);
+  rotate: 45deg;
+}
+
+.kit-explainer__title {
+  margin: 0;
+  font: var(--type-label);
+}
+
+/* A "step" bubble is about work that is still running: an acid dot breathes in front of its title. */
+.kit-explainer--step .kit-explainer__title::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--signal-live);
+  vertical-align: 1px;
+  animation: sg-breathe var(--dur-breathe) ease-in-out infinite;
+}
+
+.kit-explainer__text {
+  margin: 0;
+  font: var(--type-caption);
+  text-wrap: pretty;
+}
+
+/* Up to three pictures in one row, for example the normalized face photos. */
+.kit-explainer__pictures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+/* The photos are cutouts with a transparent background. They stand on the light tile that garments also use. */
+.kit-explainer__picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  background: var(--tile);
+  object-fit: contain;
+}
+
+/* Place "build": above the status lines in the middle of the mirror. The avatar is hidden while it is built, so
+   this space is empty. mirror.css puts the top of the lines at 42% of the mirror (.sg-mirror__build), and the
+   bubble ends just above that. The arrow points down. */
+.kit-explainer--build {
+  left: calc(50% - var(--mirror-inset-right, 0px) / 2);
+  bottom: calc(58% + var(--space-5));
+  /* "translate" and not "transform": the sg-rise animation uses transform. */
+  translate: -50% 0;
+  max-width: calc(100% - 2 * var(--mirror-gutter));
+}
+
+.kit-explainer--build::after {
+  left: calc(50% - 7px);
+  bottom: -7px;
+}
+
+/* A short screen (the "side" layout) has no room above the lines. There the bubble stands to the left of them, and
+   the arrow points right. 120px is half the width of the lines plus a gap. */
+[data-layout="side"] .kit-explainer--build {
+  left: auto;
+  right: calc(50% + var(--mirror-inset-right, 0px) / 2 + 120px);
+  bottom: auto;
+  top: 50%;
+  translate: 0 -50%;
+  width: 230px;
+  max-width: calc(50% - var(--mirror-inset-right, 0px) / 2 - 120px - var(--mirror-gutter));
+}
+
+[data-layout="side"] .kit-explainer--build::after {
+  left: auto;
+  right: -7px;
+  bottom: auto;
+  top: calc(50% - 7px);
+}
+
+/* Place "avatar": to the right of the avatar's head. The arrow points left, at the head. The avatar stands in the
+   middle of the mirror and fills most of its height, so the two distances are shares of the screen height (vh).
+   They are estimates: when the user zooms or pans the avatar, the arrow no longer points at the head. */
+.kit-explainer--avatar {
+  left: calc(50% - var(--mirror-inset-right, 0px) / 2 + 12vh);
+  top: calc(var(--space-4) + 7vh);
+  /* Never wider than the space between the avatar and the right edge of the mirror. */
+  max-width: calc(50% - var(--mirror-inset-right, 0px) / 2 - 12vh - var(--mirror-gutter));
+}
+
+.kit-explainer--avatar::after {
+  left: -7px;
+  top: 20px;
+}
+
+/* Place "wardrobe": above the left end of the dock, where new garments appear. Studio.tsx draws this bubble inside
+   .kit-bottom, so "100%" is the height of the dock. The arrow points down at the middle of the first garment tile:
+   the tile starts 110px from the dock's left edge and is 72px wide. */
+.kit-explainer--wardrobe {
+  left: 0;
+  bottom: calc(100% + var(--space-3));
+  max-width: 100%;
+}
+
+.kit-explainer--wardrobe::after {
+  left: 139px;
+  bottom: -7px;
+}
+
+/* While Live movement is on, the webcam preview stands on the dock's left end. The bubble then starts to the right
+   of it: 96px is the width of the preview (Studio.tsx). It is also narrower, so it does not cover the avatar's feet. */
+.kit-floaters:has(.sg-pip) ~ .kit-explainer--wardrobe {
+  left: calc(96px + var(--space-3));
+  width: 230px;
+}
+
+.kit-floaters:has(.sg-pip) ~ .kit-explainer--wardrobe::after {
+  left: 31px;
+}
+
+/* In the "side" layout the dock is a column on the right edge. The bubble stands to the left of it, near its top,
+   and the arrow points right. */
+[data-layout="side"] .kit-explainer--wardrobe {
+  left: auto;
+  right: calc(100% + var(--space-3));
+  bottom: auto;
+  top: var(--space-10);
+  width: 230px;
+  max-width: none;
+}
+
+[data-layout="side"] .kit-explainer--wardrobe::after {
+  left: auto;
+  right: -7px;
+  bottom: auto;
+  top: 20px;
+}
+
+/* A narrow screen, such as a phone held upright, has less room around the avatar and the dock. */
+@media (max-width: 760px) {
+  /* No room beside the avatar: the bubble lies across the avatar's legs, above the dock and the small controls
+     over it. The arrow points up. */
+  .kit-explainer--avatar {
+    left: var(--mirror-gutter);
+    right: calc(var(--mirror-inset-right, 0px) + var(--mirror-gutter));
+    top: auto;
+    bottom: calc(var(--mirror-inset-bottom, 24%) + var(--space-10));
+    width: auto;
+    max-width: none;
+  }
+
+  .kit-explainer--avatar::after {
+    left: calc(50% - 7px);
+    top: -7px;
+  }
+
+  /* Include the controls in the measured dock height so the pedestal clears the whole row. */
+  .kit-bottom > .kit-floaters {
+    position: static;
+    margin-bottom: var(--space-3);
+  }
+}
+
+/* --- Wardrobe: names under the garments, the hint above a garment, and the tag filter --- */
+
+/* The wardrobe (WardrobeDock.tsx). The hint below is placed against this box. */
+.kit-wardrobe {
+  position: relative;
+  /* Room for a name of two lines under a tile. */
+  --garment-name-height: calc(2 * 1.2 * var(--text-2xs));
+}
+
+/* The rail along the lower edge always keeps room for a tile and a two-line name. So the dock keeps its height when
+   the names are short, or when the filter matches nothing. A dock that changes its height makes the avatar jump. */
+.kit-wardrobe .sg-rail:not(.sg-rail--vertical) {
+  min-height: calc(var(--size-tile) + var(--space-1) + var(--garment-name-height));
+}
+
+/* The "Add clothes" button (WardrobeDock.tsx): a shirt in the acid ring, and a small plus on the ring's edge.
+   In the design system the button is a plus with the label "Add clothes" under it (.kit-add in kit.css). The
+   product has no label, so kit.css's width of 70px for the label is switched off here.
+   The dock's row centres the button (.sg-dock__row in wardrobe.css). Along the lower edge that is the middle of
+   the garments together with the names under them. */
+.kit-add {
+  min-width: 0;
+}
+
+/* Without a label the button is a circle, so its focus outline is round too. */
+.kit-add:focus-visible {
+  border-radius: 50%;
+}
+
+.kit-add__ring {
+  position: relative;
+}
+
+/* The plus: a small white circle on the ring's upper right edge. A thin line in the dock's colour sets it apart
+   from the acid ring. */
+.kit-add__plus {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--black);
+  box-shadow: 0 0 0 2px var(--chrome);
+}
+
+/* The progress ring on a garment tile while its 3D garment is built (components/wardrobe/BuildProgressRing.tsx).
+   It sits in the middle of the tile, over the dimmed photo. The tile is light, so the ring is dark: inside a tile
+   --text-primary is black. */
+.kit-build-ring {
+  position: absolute;
+  inset: 0;
+  width: 30px;
+  height: 30px;
+  margin: auto;
+  /* The line of an SVG circle starts on the right. The turn makes the ring fill from the top, clockwise. */
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.kit-build-ring__track,
+.kit-build-ring__fill {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.kit-build-ring__track {
+  stroke: var(--tint-3);
+}
+
+.kit-build-ring__fill {
+  stroke: var(--text-primary);
+  /* BuildProgressRing.tsx sets a new value once a second. One second of even movement turns the steps into a glide. */
+  transition: stroke-dashoffset 1s linear;
+}
+
+/* One garment in the rail: the tile and the garment's name below it. */
+.kit-garment {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: var(--size-tile);
+  scroll-snap-align: start;
+}
+
+/* At most two lines. A longer name ends in "…", and the hint shows it in full. */
+.kit-garment__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  max-height: var(--garment-name-height);
+  overflow: hidden;
+  color: var(--text-secondary);
+  font: 500 var(--text-2xs) / 1.2 var(--font-sans);
+  text-align: center;
+  /* A file name such as "IMG_20261205_1042" has no spaces. It may break anywhere. */
+  overflow-wrap: anywhere;
+}
+
+.kit-garment--worn .kit-garment__name {
+  color: var(--text-primary);
+}
+
+/* The hint (GarmentHint.tsx): the full name and the description of the garment under the mouse pointer.
+   WardrobeDock.tsx sets "left" and "top" to the middle of the tile's top edge. The hint is centred on that point and
+   floats one step above it. It is white, because it lies over the black dock. */
+.kit-garment-hint {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, calc(-100% - var(--space-2)));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  width: max-content;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--grey-500);
+  box-shadow: var(--shadow-pip);
+  font: var(--type-micro);
+  text-align: center;
+  /* The hint must never catch a click that is meant for the filters under it. */
+  pointer-events: none;
+  animation: sg-fade-in var(--dur-fast) var(--ease-out);
+}
+
+.kit-garment-hint__name {
+  color: var(--black);
+  font-weight: 700;
+}
+
+/* The "Filter" button at the right end of the dock's header (WardrobeDock.tsx). It opens the tag filter.
+   It also has the class .sg-filter, so it looks like the category tabs beside it. */
+.kit-tagfilter-open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* A tag filter is on. */
+.kit-tagfilter-open--on {
+  color: var(--accent);
+}
+
+/* The tag filter sheet (TagFilterSheet.tsx): one block per group of tags, for example "Colour". */
+.kit-tagfilter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.kit-tagfilter__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.kit-tagfilter__group .sg-eyebrow {
+  margin: 0;
+}
+
+.kit-tagfilter__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The webcam part of the Add clothes sheet (AddClothesSheet.tsx): an upright camera preview and one line of
+   text below it. */
+.kit-clothescam {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  animation: sg-rise var(--dur-slow) var(--ease-out);
+}
+
+/* The preview has the 3:4 shape of the photo. 40vh makes it smaller in a low window, so the buttons below it
+   stay on screen when the window is about 650px high or more. In a lower window the sheet scrolls. */
+.kit-clothescam__stage {
+  position: relative;
+  width: min(100%, 40vh);
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--chrome-raised);
+}
+
+/* The camera picture, flipped like a mirror: the garment moves the way the user moves it.
+   "cover" shows the same middle part that the photo keeps. */
+.kit-clothescam__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+/* The photo that was taken. It lies over the camera picture and is not flipped: it shows the garment as it
+   goes into the wardrobe, so a print or a text on it reads the right way. */
+.kit-clothescam__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The countdown number in the middle of the camera picture. The shadow keeps it readable on a bright picture. */
+.kit-clothescam__count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  font: var(--type-display);
+  text-shadow: 0 0 16px rgba(0, 0, 0, .6);
+  pointer-events: none;
+  animation: sg-pop var(--dur-base) var(--ease-pop);
+}
+
+/* --- QR code: the small button in the corner of the mirror, and its popup --- */
+
+/* The QR code button (Studio.tsx) stands in the lower right corner of the page. On a wide screen that corner is
+   empty. On a narrow screen the dock reaches the corner, and the button then stands at the right end of the
+   "Live movement" row below the dock. The box of the dock also covers that row and would take the clicks,
+   so z-index lifts the button above it. The popups and the setup wizard have a higher z-index and still cover it. */
+.kit-qr-open {
+  position: absolute;
+  right: var(--mirror-gutter);
+  bottom: var(--mirror-gutter);
+  z-index: 1;
+}
+
+/* In the "side" layout the dock is a column on the right edge and fills that corner. There the button stands to
+   the left of the column, as the last of the mirror controls. The second rule ends the row of those controls
+   one button earlier, to make room for it. */
+[data-layout="side"] .kit-qr-open {
+  right: var(--kit-side, 118px);
+}
+
+[data-layout="side"] .kit-floaters--free {
+  right: calc(var(--kit-side, 118px) + var(--size-control-sm) + var(--space-2));
+}
+
+/* The QR code popup (QrCodeSheet.tsx): the code, and the address below it. */
+.kit-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* The code is as wide as the popup. 45vh makes it smaller in a low window, so the "Done" button below it stays
+   on screen when the window is about 600px high or more. In a lower window the popup scrolls.
+   The library writes a fixed size into the picture. The width and height here replace it. */
+.kit-qr__code {
+  width: min(100%, 45vh);
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+/* The address is one long word. On a narrow phone it may break anywhere, so it never sticks out of the popup. */
+.kit-qr__address {
+  margin: 0;
+  font: var(--type-subtitle);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* The turntable controls stay reachable when the wardrobe is folded. */
+.mirror-tools,
+.look-compare {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  background: var(--chrome);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-pip);
+}
+.mirror-tools {
+  right: max(20px, 2.4vw);
+  top: calc((100% - var(--mirror-inset-bottom) + 60px) / 2);
+  transform: translateY(-50%);
+  flex-direction: column;
+  gap: 2px;
+}
+.mirror-tools .sg-iconbtn,
+.look-compare .sg-iconbtn,
+.look-compare .sg-btn { color: var(--white); }
+.mirror-tools .sg-iconbtn[aria-pressed="true"],
+.look-compare .sg-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.mirror-tools__divider { height: 1px; background: var(--line); width: 20px; margin: 3px 0; }
+.look-compare {
+  top: 24px;
+  left: calc((100% - var(--mirror-inset-right)) / 2);
+  transform: translateX(-50%);
+}
+.sg-sheet:has(.kit-capture-set) { gap: var(--space-4); }
+.fit-guidance a { color: var(--text-primary); text-underline-offset: 3px; }
+.fit-guidance { margin: 0; color: var(--text-secondary); font: var(--type-caption); }
+[data-focus="true"] :is(.kit-top, .kit-bottom, .kit-qr-open, .kit-floaters--free) { display: none; }
+[data-focus="true"] .mirror-tools { right: var(--mirror-gutter); }
+.kit-voice-caption { color: white; z-index: 1; }
+.kit-voice-caption:has(~ .look-compare) { top: 74px; }
+[data-layout="side"] .mirror-tools {
+  right: calc(var(--mirror-inset-right) + 12px);
+  top: 50%;
+  flex-wrap: wrap-reverse;
+  max-height: calc(100% - 130px);
+}
+@media (max-width: 760px), (max-height: 559px) {
+  .look-compare {
+    top: 14px;
+    z-index: 1;
+  }
+  .kit-mirror:has(.look-compare) .kit-top { visibility: hidden; }
+  .mirror-tools { right: var(--mirror-gutter); }
+  .kit-voice-caption { max-width: min(390px, 90%); }
+}
+@media (max-width: 390px) {
+  .kit-floaters__group { gap: 4px; }
+  .kit-floaters__feedback .sg-btn { padding-inline: 10px; }
+}
+
+.demo-measurements summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  padding-block: 8px;
+}
+
+.demo-measurements[open] summary { margin-bottom: 12px; }

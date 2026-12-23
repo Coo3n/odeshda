@@ -1,0 +1,58 @@
+:root{
+/* Base — ink */
+--black:#0C0C0E;--white:#FFFFFF;
+/* Base — chrome greys (cool) */
+--grey-950:#060607;--grey-900:#0E0E11;--grey-800:#1A1A1F;--grey-700:#26262C;--grey-500:#70707A;--grey-400:#A6A6B0;--grey-200:#D8D9E2;--grey-100:#E7E8EF;
+/* Base — acid, the one accent */
+--acid-300:#E2FF85;--acid-400:#D2F94A;--acid-500:#BFEA2F;
+/* Base — papers (studio backdrop rolls) */
+--violet-300:#A6A8FB;--violet-400:#8A8CF5;--violet-500:#7376E6;
+--bone-100:#F6F2EA;--bone-200:#E9E3D8;--bone-300:#D6CEBF;
+--concrete-700:#2C2D31;--concrete-900:#0B0B0C;--concrete-950:#050506;
+/* Base — signal */
+--red-500:#FF4B3A;
+/* Chrome — the black furniture (dock, sheets, PiP). Identical in every set. */
+--chrome:var(--grey-900);--chrome-raised:var(--grey-800);--chrome-ink:var(--white);--chrome-ink-2:var(--grey-400);--chrome-ink-3:var(--grey-500);--chrome-line:rgba(255,255,255,.1);--chrome-line-strong:rgba(255,255,255,.22);
+--accent:var(--acid-400);--accent-hover:var(--acid-500);--accent-ink:var(--black);
+--tile:var(--grey-200);--tile-hover:var(--grey-100);
+--ring-selected:var(--acid-400);
+--bg-void:var(--grey-950);--scrim:rgba(6,6,8,.5);
+--signal-live:var(--acid-400);--signal-error:var(--red-500);--signal-ok:var(--acid-400);
+/* Context — the ink, lines and tints for whatever surface you are on. The default surface is chrome. */
+--text-primary:#FFFFFF;--text-secondary:#A6A6B0;--text-tertiary:#70707A;
+--line:rgba(255,255,255,.1);--line-strong:rgba(255,255,255,.22);--line-focus:rgba(255,255,255,.5);
+--tint-1:rgba(255,255,255,.05);--tint-2:rgba(255,255,255,.09);--tint-3:rgba(255,255,255,.16);
+--solid:#FFFFFF;--solid-hover:#E7E8EF;--solid-ink:#0C0C0E;
+/* Default paper — Street */
+--paper:#8A8CF5;--paper-light:#A6A8FB;--paper-shade:#7376E6;
+--studio-spotlight:radial-gradient(ellipse 72% 54% at 50% 38%,#A6A8FB 0%,rgba(166,168,251,0) 78%); /* @kind other */
+--studio-floor:linear-gradient(to bottom,rgba(115,118,230,0) 56%,#7376E6 100%); /* @kind other */
+}
+/* Sets. Put data-mood on the mirror (or any ancestor): it swaps the paper and the ink that sits on it. */
+[data-mood="street"]{
+--paper:#8A8CF5;--paper-light:#A6A8FB;--paper-shade:#7376E6;
+--studio-spotlight:radial-gradient(ellipse 72% 54% at 50% 38%,#A6A8FB 0%,rgba(166,168,251,0) 78%); /* @kind other */
+--studio-floor:linear-gradient(to bottom,rgba(115,118,230,0) 56%,#7376E6 100%); /* @kind other */
+--text-primary:#0C0C0E;--text-secondary:rgba(12,12,14,.78);--text-tertiary:rgba(12,12,14,.5);
+--line:rgba(12,12,14,.14);--line-strong:rgba(12,12,14,.3);--line-focus:rgba(12,12,14,.6);
+--tint-1:rgba(12,12,14,.05);--tint-2:rgba(12,12,14,.09);--tint-3:rgba(12,12,14,.16);
+--solid:#0C0C0E;--solid-hover:#26262C;--solid-ink:#FFFFFF;
+}
+[data-mood="club"]{
+--paper:#0B0B0C;--paper-light:#2C2D31;--paper-shade:#050506;
+--studio-spotlight:radial-gradient(ellipse 72% 54% at 50% 38%,#2C2D31 0%,rgba(44,45,49,0) 78%); /* @kind other */
+--studio-floor:linear-gradient(to bottom,rgba(5,5,6,0) 56%,#050506 100%); /* @kind other */
+--text-primary:#FFFFFF;--text-secondary:rgba(255,255,255,.68);--text-tertiary:rgba(255,255,255,.44);
+--line:rgba(255,255,255,.12);--line-strong:rgba(255,255,255,.24);--line-focus:rgba(255,255,255,.5);
+--tint-1:rgba(255,255,255,.05);--tint-2:rgba(255,255,255,.09);--tint-3:rgba(255,255,255,.16);
+--solid:#FFFFFF;--solid-hover:#E7E8EF;--solid-ink:#0C0C0E;
+}
+[data-mood="gala"]{
+--paper:#E9E3D8;--paper-light:#F6F2EA;--paper-shade:#D6CEBF;
+--studio-spotlight:radial-gradient(ellipse 72% 54% at 50% 38%,#F6F2EA 0%,rgba(246,242,234,0) 78%); /* @kind other */
+--studio-floor:linear-gradient(to bottom,rgba(214,206,191,0) 56%,#D6CEBF 100%); /* @kind other */
+--text-primary:#0C0C0E;--text-secondary:rgba(12,12,14,.66);--text-tertiary:rgba(12,12,14,.46);
+--line:rgba(12,12,14,.12);--line-strong:rgba(12,12,14,.28);--line-focus:rgba(12,12,14,.6);
+--tint-1:rgba(12,12,14,.04);--tint-2:rgba(12,12,14,.08);--tint-3:rgba(12,12,14,.14);
+--solid:#0C0C0E;--solid-hover:#26262C;--solid-ink:#FFFFFF;
+}

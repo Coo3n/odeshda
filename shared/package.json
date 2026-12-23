@@ -1,0 +1,6 @@
+{
+  "name": "supergeil-shared",
+  "description": "Code that the server and the website both import. This file only tells Node that the files in this folder are ES modules. The folder has no dependencies and needs no npm install.",
+  "private": true,
+  "type": "module"
+}

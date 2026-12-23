@@ -1,0 +1,21 @@
+body{margin:0;background:var(--bg-void);color:var(--text-primary);font:var(--type-body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:.3em;text-decoration-color:var(--line-strong);transition:text-decoration-color var(--dur-fast) var(--ease-out)}
+a:hover{color:inherit;text-decoration-color:currentColor}
+::selection{background:var(--accent);color:var(--accent-ink)}
+/* Chrome context: anything black re-points the context tokens at white ink, whatever set it sits in. */
+.sg-chrome,.sg-neutral,.sg-backdrops--xs,.sg-dock,.sg-sheet,.sg-pip,.sg-iconbtn--chrome,.sg-status--pill,.sg-slot__label--over{--text-primary:var(--chrome-ink);--text-secondary:var(--chrome-ink-2);--text-tertiary:var(--chrome-ink-3);--line:var(--chrome-line);--line-strong:var(--chrome-line-strong);--line-focus:rgba(255,255,255,.5);--tint-1:rgba(255,255,255,.05);--tint-2:rgba(255,255,255,.09);--tint-3:rgba(255,255,255,.16);--solid:var(--white);--solid-hover:var(--grey-100);--solid-ink:var(--black);color:var(--text-primary)}
+.sg-chrome{background:var(--chrome)}
+/* Neutral: registration and setup. Logo colours only, so the accent itself turns white. */
+.sg-neutral{--accent:var(--white);--accent-hover:var(--grey-100);--accent-ink:var(--black);--ring-selected:var(--white);--signal-live:var(--white);--signal-ok:var(--white);background:var(--chrome)}
+/* Paper surface: pair with data-mood. */
+.sg-paper{background:var(--studio-floor),var(--studio-spotlight),var(--paper);color:var(--text-primary)}
+@keyframes sg-spin{to{transform:rotate(360deg)}}
+@keyframes sg-breathe{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes sg-shimmer{from{background-position:130% 0}to{background-position:-30% 0}}
+@keyframes sg-fade-in{from{opacity:0}}
+@keyframes sg-pop{from{opacity:0;transform:scale(.4)}}
+@keyframes sg-rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes sg-sheet-in{from{opacity:0;transform:translateY(16px) scale(.97)}}
+@keyframes sg-drawer-in{from{opacity:0;transform:translateX(24px)}}
+@keyframes sg-pulse{0%,100%{opacity:.45;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}

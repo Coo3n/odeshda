@@ -1,0 +1,45 @@
+<!-- @dsCard group="Components" viewport="700x320" name="Wardrobe" subtitle="Dock in both orientations, garment rail, tile states and quiet filters" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Wardrobe</title><link rel="stylesheet" href="../../styles.css"><style>body{min-height:100vh;display:flex;align-items:center;justify-content:center}.card{display:flex;align-items:center;gap:26px}.col{display:flex;flex-direction:column;align-items:center;gap:24px}.legend{display:flex;gap:30px}.legend div{display:flex;align-items:center;gap:10px}.side{height:276px}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script type="text/babel">
+const SG = window.SupergeilDesignSystem_a3156e;
+const { Dock, GarmentRail, GarmentTile, FilterTabs, IconButton } = SG;
+document.body.setAttribute('data-mood', 'street');
+document.body.className = 'sg-paper';
+const ITEMS = [['Camel wool coat', '#B08D62'], ['Ivory rib tank', '#EFE8DB'], ['Washed indigo denim', '#4E5F78'], ['Charcoal merino crew', '#3B3936'], ['Ecru wide trouser', '#D9CFBD'], ['Sky oxford shirt', '#AEBFCF'], ['Black blazer', '#262422']];
+function Card() {
+  const [filter, setFilter] = React.useState('All');
+  const [on, setOn] = React.useState({ 0: true, 4: true });
+  const tiles = ITEMS.map((it, i) => <GarmentTile key={it[0]} name={it[0]} swatch={it[1]} equipped={!!on[i]} onToggle={() => setOn(s => ({ ...s, [i]: !s[i] }))} onRemove={() => {}} />);
+  return (
+    <div className="card">
+      <div className="col">
+        <Dock style={{ width: 500 }} header={<FilterTabs options={['All', 'Tops', 'Outerwear', 'Bottoms']} value={filter} onChange={setFilter} />}>
+          <IconButton icon="plus" label="Add clothes" variant="accent" />
+          <span className="sg-dock__divider" />
+          <GarmentRail><GarmentTile name="New upload" swatch="#8C8378" state="processing" />{tiles}</GarmentRail>
+        </Dock>
+        <div className="legend">
+          <div><GarmentTile name="Processing" swatch="#8C8378" state="processing" /><span className="sg-eyebrow">Processing</span></div>
+          <div><GarmentTile name="Ready" swatch="#AEBFCF" /><span className="sg-eyebrow">Ready</span></div>
+          <div><GarmentTile name="Equipped" swatch="#B08D62" equipped /><span className="sg-eyebrow">Equipped</span></div>
+        </div>
+      </div>
+      <div className="side">
+        <Dock orientation="vertical" footer={<IconButton icon="video" label="Live movement" variant="ghost" size="sm" />}>
+          <IconButton icon="plus" label="Add clothes" variant="accent" />
+          <span className="sg-dock__divider" />
+          <GarmentRail orientation="vertical">{tiles}</GarmentRail>
+        </Dock>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Card />);
+</script>
+</body></html>

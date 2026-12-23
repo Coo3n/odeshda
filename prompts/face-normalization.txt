@@ -1,0 +1,12 @@
+Using the provided reference photo(s) of this exact person, generate a clean 3-panel technical character turnaround sheet arranged horizontally left-to-right on a 100% pure transparent alpha background:
+- Left panel: Head and full bare neck rotated 45 degrees toward the viewer's left (showing the right cheek, full right ear, and right side of the bare neck, -45 deg yaw).
+- Center panel: Exact 0-degree front view of the head and full bare neck facing straight forward (0 deg yaw).
+- Right panel: Head and full bare neck rotated 45 degrees toward the viewer's right (showing the left cheek, full left ear, and left side of the bare neck, +45 deg yaw).
+
+Strict requirements across all 3 panels:
+1. Zoomed-out head-and-neck bust framing (NOT a tight face crop): leave clean transparent margin above the top of the hair AND show the ENTIRE bare cylindrical neck below the chin/beard all the way down to the collarbone hollow and the very start of the neck-to-shoulder slope, with transparent margin below the bottom cut. The bare neck below the chin must occupy roughly the bottom 25% of each bust, never cropped right under the chin or beard.
+2. Remove all clothing, hoodies, collars, shirts, chains, and accessories completely; end all 3 bare necks at the exact same smooth horizontal collarbone line.
+3. Identical head scale, horizontal eye-line height, 0 deg pitch, 0 deg roll, and 85mm telephoto studio perspective (remove wide-angle selfie lens distortion).
+4. Neutral relaxed closed-mouth expression; eyes looking straight ahead relative to the head direction in every view (do not glance sideways at the camera in the 45-degree panels).
+5. Preserve 100% of this exact person's bone structure, nose profile, iris color, skin pores, freckles, scars, blemishes, hairline, hair texture, temple fade, and any facial hair, sparse cheek beard hairs, and exact dark/silver strands. Zero skin smoothing or beautification.
+6. Flat, shadowless, cross-polarized 5500K neutral studio lighting with zero cast shadows, zero colored rim lights, and zero harsh specular glare. Clean halo-free alpha around hair and beard strands, with no text, labels, or dividing lines.

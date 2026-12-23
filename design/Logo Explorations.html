@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="design_doc_mode" content="canvas">
+<title>Supergeil logo explorations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200..800&display=swap">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',sans-serif}
+a{color:#F4EFE6}a:hover{color:#9C958B}
+.opt{position:absolute;top:0;width:520px;background:#1E1B18;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:14px;color:#F4EFE6}
+.head{display:flex;align-items:baseline;gap:10px}
+.badge{background:#F4EFE6;color:#171513;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
+.name{font-size:15px;font-weight:600}
+.note{margin:0;font-size:13px;line-height:1.5;color:#9C958B;min-height:39px}
+.stage{height:320px;border-radius:4px;background:radial-gradient(circle at 50% 46%,#36302B 0%,#171513 72%);display:flex;align-items:center;justify-content:center}
+.row{display:flex;gap:14px}
+.inv{flex:1;height:120px;border-radius:4px;background:#F4EFE6;color:#171513;display:flex;align-items:center;justify-content:center}
+.icon{width:120px;height:120px;flex:none;border-radius:27px;background:#171513;border:1px solid rgba(255,255,255,.08);box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.a{font-weight:800;letter-spacing:-.05em;line-height:1}
+.frame{border:1.5px solid currentColor;border-radius:3px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.vert{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;letter-spacing:-.02em;line-height:1}
+.lock{display:flex;align-items:center;gap:12px}
+.refl{display:flex;flex-direction:column;align-items:center;font-weight:800;letter-spacing:-.02em;line-height:1}
+.refl span+span{transform:scaleY(-1);margin-top:-.12em;opacity:.3;-webkit-mask-image:linear-gradient(to top,#000,transparent 80%);mask-image:linear-gradient(to top,#000,transparent 80%)}
+.split{display:flex;align-items:center;line-height:1}
+.split .w{margin-right:-.4em;letter-spacing:.4em}
+.split i{width:1px;background:currentColor}
+svg{display:block;flex:none}
+.lk{display:flex;align-items:center}
+.fav{width:84px;height:120px;flex:none;border-radius:4px;background:#E8E4DD;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.fi{background:#171513;color:#F4EFE6;display:flex;align-items:center;justify-content:center;flex:none}
+.f32{width:32px;height:32px;border-radius:7px}.f16{width:16px;height:16px;border-radius:3.5px}
+.blk{display:grid;grid-template-columns:repeat(3,1.06em);font-weight:800;line-height:1.06;text-align:center}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<mask id="mk-glass"><rect width="64" height="64" fill="#fff"></rect><path d="M5 46.8L59 7.2" stroke="#000" stroke-width="4.5"></path></mask>
+<g id="g-glass"><path mask="url(#mk-glass)" fill="currentColor" d="M17 60V19a15 15 0 0 1 30 0v41z"></path></g>
+<g id="g-s" fill="none" stroke-width="9"><path stroke="currentColor" d="M47 12H28a10 10 0 0 0 0 20h4"></path><path style="stroke:var(--t2,currentColor)" d="M32 32h4a10 10 0 0 1 0 20H17"></path></g>
+<mask id="mk-as"><rect width="64" height="64" fill="#fff"></rect><path d="M41 25a9 9 0 1 0-9 9 9 9 0 1 1-9 9" fill="none" stroke="#000" stroke-width="6"></path></mask>
+<g id="g-as"><path mask="url(#mk-as)" fill="currentColor" d="M13 61V22a19 19 0 0 1 38 0v39z"></path></g>
+</defs></svg>
+<div class="opt" id="2a" style="left:0" data-screen-label="2a Glass">
+<div class="head"><span class="badge">2a</span><span class="name">Glass</span></div>
+<p class="note">An arched standing mirror with a single glint. Lowercase wordmark; the arch alone is the icon.</p>
+<div class="stage"><div class="lk" style="gap:18px"><svg viewBox="17 4 30 56" width="45" height="84"><use href="#g-glass"></use></svg><span style="font-size:54px;font-weight:600;letter-spacing:-.035em;line-height:1">supergeil</span></div></div>
+<div class="row"><div class="inv"><div class="lk" style="gap:9px"><svg viewBox="17 4 30 56" width="21.5" height="40"><use href="#g-glass"></use></svg><span style="font-size:26px;font-weight:600;letter-spacing:-.035em;line-height:1">supergeil</span></div></div><div class="icon"><svg viewBox="17 4 30 56" width="38.6" height="72"><use href="#g-glass"></use></svg></div><div class="fav"><div class="fi f32"><svg viewBox="17 4 30 56" width="12.9" height="24"><use href="#g-glass"></use></svg></div><div class="fi f16"><svg viewBox="17 4 30 56" width="7" height="13"><use href="#g-glass"></use></svg></div></div></div>
+</div>
+<div class="opt" id="2b" style="left:600px" data-screen-label="2b Mirrored S">
+<div class="head"><span class="badge">2b</span><span class="name">Mirrored S</span></div>
+<p class="note">An S built from one arch and its reflection, the lower half in stone. Tracked caps beside it.</p>
+<div class="stage"><div class="lk" style="gap:22px"><svg viewBox="13.5 7.5 37 49" width="46.8" height="62" style="--t2:#9C958B"><use href="#g-s"></use></svg><span style="font-size:30px;font-weight:500;letter-spacing:.24em;margin-right:-.24em;line-height:1">SUPERGEIL</span></div></div>
+<div class="row"><div class="inv"><div class="lk" style="gap:11px"><svg viewBox="13.5 7.5 37 49" width="22.7" height="30" style="--t2:#9C958B"><use href="#g-s"></use></svg><span style="font-size:14px;font-weight:600;letter-spacing:.24em;margin-right:-.24em;line-height:1">SUPERGEIL</span></div></div><div class="icon"><svg viewBox="13.5 7.5 37 49" width="49.8" height="66" style="--t2:#9C958B"><use href="#g-s"></use></svg></div><div class="fav"><div class="fi f32"><svg viewBox="13.5 7.5 37 49" width="16.6" height="22" style="--t2:#9C958B"><use href="#g-s"></use></svg></div><div class="fi f16"><svg viewBox="13.5 7.5 37 49" width="9.1" height="12" style="--t2:#9C958B"><use href="#g-s"></use></svg></div></div></div>
+</div>
+<div class="opt" id="2c" style="left:1200px" data-screen-label="2c Block">
+<div class="head"><span class="badge">2c</span><span class="name">Block</span></div>
+<p class="note">Nine letters stack into a 3×3 square, so the full logo is already icon-shaped. Under 24px it reduces to the S.</p>
+<div class="stage"><div class="blk" style="font-size:46px"><span>S</span><span>U</span><span>P</span><span>E</span><span>R</span><span>G</span><span>E</span><span>I</span><span>L</span></div></div>
+<div class="row"><div class="inv"><div class="blk" style="font-size:24px"><span>S</span><span>U</span><span>P</span><span>E</span><span>R</span><span>G</span><span>E</span><span>I</span><span>L</span></div></div><div class="icon"><div class="blk" style="font-size:25px"><span>S</span><span>U</span><span>P</span><span>E</span><span>R</span><span>G</span><span>E</span><span>I</span><span>L</span></div></div><div class="fav"><div class="fi f32"><div class="blk" style="font-size:8.5px"><span>S</span><span>U</span><span>P</span><span>E</span><span>R</span><span>G</span><span>E</span><span>I</span><span>L</span></div></div><div class="fi f16"><span style="font-size:12px;font-weight:800;line-height:1">S</span></div></div></div>
+</div>
+<div class="opt" id="2d" style="left:1800px" data-screen-label="2d Looking glass">
+<div class="head"><span class="badge">2d</span><span class="name">Looking glass</span></div>
+<p class="note">The S cut out of an arched mirror. Title-case wordmark.</p>
+<div class="stage"><div class="lk" style="gap:20px"><svg viewBox="13 3 38 58" width="57.7" height="88"><use href="#g-as"></use></svg><span style="font-size:54px;font-weight:500;letter-spacing:-.03em;line-height:1">Supergeil</span></div></div>
+<div class="row"><div class="inv"><div class="lk" style="gap:10px"><svg viewBox="13 3 38 58" width="27.5" height="42"><use href="#g-as"></use></svg><span style="font-size:26px;font-weight:500;letter-spacing:-.03em;line-height:1">Supergeil</span></div></div><div class="icon"><svg viewBox="13 3 38 58" width="51.1" height="78"><use href="#g-as"></use></svg></div><div class="fav"><div class="fi f32"><svg viewBox="13 3 38 58" width="17" height="26"><use href="#g-as"></use></svg></div><div class="fi f16"><svg viewBox="13 3 38 58" width="9.2" height="14"><use href="#g-as"></use></svg></div></div></div>
+</div>
+<div class="opt" id="1a" style="left:0;top:700px" data-screen-label="1a Full stop">
+<div class="head"><span class="badge">1a</span><span class="name">Full stop</span></div>
+<p class="note">Bold lowercase with a full stop. Sits in the same family as the in-app studio. wordmark.</p>
+<div class="stage"><span class="a" style="font-size:80px">supergeil.</span></div>
+<div class="row"><div class="inv"><span class="a" style="font-size:36px">supergeil.</span></div><div class="icon"><span class="a" style="font-size:64px">s.</span></div></div>
+</div>
+<div class="opt" id="1b" style="left:600px;top:700px" data-screen-label="1b Standing mirror">
+<div class="head"><span class="badge">1b</span><span class="name">Standing mirror</span></div>
+<p class="note">The wordmark stands inside a 9:16 frame, the proportion of the mirror itself.</p>
+<div class="stage"><div class="frame" style="width:108px;height:192px"><span class="vert" style="font-size:29px">supergeil</span></div></div>
+<div class="row"><div class="inv"><div class="lock"><span class="frame" style="width:17px;height:30px;border-radius:2px"></span><span style="font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1">supergeil</span></div></div><div class="icon"><div class="frame" style="width:42px;height:75px;border-width:2px"><span class="vert" style="font-size:24px">sg</span></div></div></div>
+</div>
+<div class="opt" id="1c" style="left:1200px;top:700px" data-screen-label="1c Reflection">
+<div class="head"><span class="badge">1c</span><span class="name">Reflection</span></div>
+<p class="note">Heavy caps resting on their own reflection.</p>
+<div class="stage"><div class="refl" style="font-size:64px;padding-top:40px"><span>SUPERGEIL</span><span aria-hidden="true">SUPERGEIL</span></div></div>
+<div class="row"><div class="inv"><div class="refl" style="font-size:30px;padding-top:18px"><span>SUPERGEIL</span><span aria-hidden="true">SUPERGEIL</span></div></div><div class="icon"><div class="refl" style="font-size:52px;padding-top:30px"><span>S</span><span aria-hidden="true">S</span></div></div></div>
+</div>
+<div class="opt" id="1d" style="left:1800px;top:700px" data-screen-label="1d Atelier">
+<div class="head"><span class="badge">1d</span><span class="name">Atelier</span></div>
+<p class="note">Light, wide-set caps divided by a hairline, the mirror seen edge-on.</p>
+<div class="stage"><div class="split" style="gap:26px;font-size:34px;font-weight:300"><span class="w">SUPER</span><i style="height:76px"></i><span class="w">GEIL</span></div></div>
+<div class="row"><div class="inv"><div class="split" style="gap:14px;font-size:17px;font-weight:400"><span class="w">SUPER</span><i style="height:40px"></i><span class="w">GEIL</span></div></div><div class="icon"><div class="split" style="gap:11px;font-size:34px;font-weight:300"><span>S</span><i style="height:54px"></i><span>G</span></div></div></div>
+</div>
+</body>
+</html>

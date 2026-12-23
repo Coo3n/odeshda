@@ -1,0 +1,9 @@
+:root{
+--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;
+--radius-xs:4px;--radius-sm:8px;--radius-md:14px;--radius-lg:28px;--radius-xl:40px;--radius-pill:999px;
+--size-control-xs:24px;--size-control-sm:34px;--size-control-md:44px;--size-control-lg:52px;
+--size-tile:64px;--size-icon-sm:14px;--size-icon-md:16px;--size-icon-lg:20px;
+--mirror-aspect:9/16; /* @kind other */
+--mirror-gutter:var(--space-3);--sheet-width:380px;
+--border-width:1.5px;--ring-width:2.5px;
+}
