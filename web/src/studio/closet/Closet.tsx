@@ -1,7 +1,8 @@
 import '@fontsource-variable/inter-tight';
 import '@fontsource/jetbrains-mono/500.css';
-import { CalendarCheck, Image as ImageIcon, Moon, Plus, RotateCcw, Search, Shuffle, Sparkles, Star, Sun, Undo2, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CalendarCheck, Heart, Image as ImageIcon, Moon, Plus, RotateCcw, Search, Shuffle, Sparkles, Star, Sun, Undo2, X } from 'lucide-react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AvatarCaptureHandle } from '../../avatar/MannequinAvatar';
 import * as store from './closetStore';
 import { ANGLES, SLOTS, newId, plural, selectionKey, today, type Angle, type ClosetItem, type Look, type MePhoto, type Selection, type Slot } from './closetTypes';
 import { AddCell, Board, ItemCell, Roll, pictureUrl } from './ClosetParts';
@@ -11,8 +12,12 @@ import { getRenderer } from './lookRenderer';
 import { pictureColors } from './palette';
 import { makePoster } from './poster';
 
+// 3D тяжёлое, поэтому грузится отдельно от остального экрана.
+const ModelStage = lazy(() => import('./ModelStage'));
+const MODELS = [['regular', 'обычный'], ['big', 'крупный'], ['slim', 'худой'], ['girl', 'девушка']] as const;
+
 type View = 'wardrobe' | 'looks' | 'me' | 'stats';
-type Stage = 'board' | 'me';
+type Stage = 'model' | 'board' | 'me';
 type Render = { status: 'idle' } | { status: 'working'; progress: number } | { status: 'error'; message: string };
 type Open = { kind: 'add'; files: File[] } | { kind: 'compare'; pair: Look[] } | { kind: 'poster'; blob: Blob } | null;
 type Cat = Slot | 'all' | 'fav';
@@ -47,11 +52,13 @@ export function Closet() {
   const [cat, setCat] = useState<Cat>('all');
   const [sort, setSort] = useState<Sort>('new');
   const [query, setQuery] = useState('');
-  const [stage, setStage] = useState<Stage>('board');
+  const [stage, setStage] = useState<Stage>('model');
   const [angle, setAngle] = useState<Angle>('front');
   const [renders, setRenders] = useState<Map<string, Blob>>(new Map());
   const [render, setRender] = useState<Render>({ status: 'idle' });
-  const [draftOnly, setDraftOnly] = useState(false);
+  const [canGenerate, setCanGenerate] = useState(false);
+  const [model, setModel] = useState<string>(() => safe(() => localStorage.getItem('od-model'), null) ?? 'regular');
+  const avatar = useRef<AvatarCaptureHandle>(null);
   const [openLook, setOpenLook] = useState<string | null>(null);
   const [open, setOpen] = useState<Open>(null);
   const [dragging, setDragging] = useState(false);
@@ -83,7 +90,7 @@ export function Closet() {
         void store.saveItem(next);
       }
     });
-    getRenderer().then(r => setDraftOnly(!r.real));
+    getRenderer().then(r => setCanGenerate(r !== null));
   }, []);
 
   const say = (text: string) => {
@@ -115,7 +122,7 @@ export function Closet() {
       if (pool.length && (must || Math.random() < 0.5)) next[slot.id] = pool[Math.floor(Math.random() * pool.length)].id;
     }
     change(next);
-    setStage('board');
+    setStage(s => (s === 'me' ? 'model' : s));
   }, [items, change]);
 
   useEffect(() => {
@@ -169,7 +176,6 @@ export function Closet() {
   const key = selectionKey(selection);
   const current = renders.get(`${key}|${angle}`);
   const chosen = SLOTS.map(s => items.find(i => i.id === selection[s.id])).filter((i): i is ClosetItem => Boolean(i));
-  const palette = [...new Set(chosen.flatMap(i => i.colors?.slice(0, 2) ?? []))].slice(0, 6);
   const lookName = looks.find(l => l.id === openLook)?.name;
   const meFor = (a: Angle) => [...photos].reverse().find(p => p.angle === a)?.blob ?? [...photos].reverse().find(p => p.angle === 'front')?.blob ?? photos[0]?.blob ?? null;
 
@@ -215,6 +221,7 @@ export function Closet() {
     setRender({ status: 'working', progress: 0 });
     try {
       const renderer = await getRenderer();
+      if (!renderer) throw new Error('Модель FLUX на этом компьютере не установлена');
       const blob = await renderer.render(
         { me: meFor(at), angle: at, items: chosen.map(i => ({ slot: i.slot, name: i.name, picture: i.picture, kind: i.kind })) },
         progress => setRender({ status: 'working', progress }),
@@ -249,6 +256,18 @@ export function Closet() {
     setLooks(l => [look, ...l.filter(x => x.id !== look.id)]);
     setOpenLook(look.id);
     void store.saveLook(look);
+    // Обложка — снимок с модели. Он готовится мгновение, поэтому добавляется следом.
+    if (stage === 'model' && avatar.current) {
+      avatar.current.captureOutfit(new AbortController().signal).then(cover => {
+        if (!cover) return;
+        setLooks(l => l.map(x => {
+          if (x.id !== look.id) return x;
+          const next = { ...x, cover };
+          void store.saveLook(next);
+          return next;
+        }));
+      }, () => {});
+    }
     return { look, existed: Boolean(existing) };
   };
 
@@ -272,7 +291,7 @@ export function Closet() {
       ANGLES.forEach(a => look.renders[a.id] && next.set(`${k}|${a.id}`, look.renders[a.id]!));
       return next;
     });
-    setStage(look.renders.front ? 'me' : 'board');
+    setStage(look.renders.front ? 'me' : 'model');
     go('wardrobe');
   };
   const patchLook = (look: Look) => {
@@ -284,7 +303,8 @@ export function Closet() {
     if (!chosen.length) return say('Сначала собери образ');
     try {
       await document.fonts?.ready;
-      const blob = await makePoster({ title: lookName ?? 'Мой образ', items: chosen, render: current, accent: ACCENT });
+      const shot = current ?? (stage === 'model' ? await avatar.current?.captureOutfit(new AbortController().signal) : null) ?? undefined;
+      const blob = await makePoster({ title: lookName ?? 'Мой образ', items: chosen, render: shot, onMe: Boolean(current), accent: ACCENT });
       setOpen({ kind: 'poster', blob });
     } catch {
       say('Постер не получился');
@@ -333,7 +353,7 @@ export function Closet() {
                 <button key={id} className={cat === id ? 'is-on' : ''} onClick={() => setCat(id)}>
                   {id === 'fav' && <Star size={18} fill={cat === id ? 'currentColor' : 'none'} />}
                   {label}
-                  <sup>{n}</sup>
+                  {n > 0 && <sup>{n}</sup>}
                 </button>
               );
             })}
@@ -364,7 +384,11 @@ export function Closet() {
                 </div>
 
                 <div className="od-stage__canvas">
-                  {stage === 'board' ? (
+                  {stage === 'model' ? (
+                    <Suspense fallback={<p className="od-model__wait">Модель выходит…</p>}>
+                      <ModelStage items={chosen} model={model} captureRef={avatar} />
+                    </Suspense>
+                  ) : stage === 'board' ? (
                     <Board items={items} selection={selection} />
                   ) : render.status === 'working' ? (
                     <div className="od-gen">
@@ -387,25 +411,31 @@ export function Closet() {
                   ) : (
                     <div className="od-empty">
                       {photos[0] ? <img className="od-empty__me" src={pictureUrl(meFor(angle) ?? undefined)} alt="" /> : <span className="od-ghost-face od-ghost-face--big" aria-hidden="true" />}
-                      <p className="od-h2">{photos.length ? 'ГОТОВ К ПРИМЕРКЕ' : 'НУЖНО ТВОЁ ФОТО'}</p>
-                      <p className="od-muted">{photos.length ? 'Жми «Примерить на мне»' : 'Без фото покажу раскладку. С фото — тебя в этих вещах.'}</p>
+                      <p className="od-h2">{!photos.length ? 'НУЖНО ТВОЁ ФОТО' : canGenerate ? 'ГОТОВ К ПРИМЕРКЕ' : 'ФОТО НА МЕСТЕ'}</p>
+                      <p className="od-muted">{canGenerate ? 'Жми «Примерить на мне» — нарисую тебя в этих вещах' : 'Тебя в этих вещах рисует FLUX на Маке. Пока модель не установлена, смотри образ на модели.'}</p>
                       {!photos.length && <button className="od-btn" onClick={() => go('me')}>Добавить фото</button>}
                     </div>
                   )}
                 </div>
 
-                {palette.length > 0 && (
-                  <div className="od-stage__palette" aria-label="Палитра образа">
-                    {palette.map(c => <i key={c} style={{ background: c }} title={c} />)}
+                {stage === 'model' && (
+                  <div className="od-people od-seg od-seg--sm" role="radiogroup" aria-label="Кто примеряет">
+                    {MODELS.map(([id, label]) => (
+                      <button key={id} role="radio" aria-checked={model === id} className={model === id ? 'is-on' : ''} onClick={() => {
+                        setModel(id);
+                        safe(() => localStorage.setItem('od-model', id), undefined);
+                      }}>{label}</button>
+                    ))}
                   </div>
                 )}
 
                 <div className="od-widget">
-                  <div className="od-seg" role="tablist" aria-label="Вид">
+                  <div className="od-seg od-seg--sm" role="tablist" aria-label="Вид">
+                    <button role="tab" aria-selected={stage === 'model'} className={stage === 'model' ? 'is-on' : ''} onClick={() => setStage('model')}>модель</button>
                     <button role="tab" aria-selected={stage === 'board'} className={stage === 'board' ? 'is-on' : ''} onClick={() => setStage('board')}>вещи</button>
                     <button role="tab" aria-selected={stage === 'me'} className={stage === 'me' ? 'is-on' : ''} onClick={() => setStage('me')}>на мне</button>
                   </div>
-                  {stage === 'me' && (
+                  {stage === 'me' && canGenerate && (
                     <div className="od-seg od-seg--sm" role="tablist" aria-label="Ракурс">
                       {ANGLES.map(a => (
                         <button key={a.id} role="tab" aria-selected={angle === a.id} className={angle === a.id ? 'is-on' : ''} onClick={() => (renders.get(`${key}|${a.id}`) ? setAngle(a.id) : tryOn(a.id))}>
@@ -431,17 +461,18 @@ export function Closet() {
               </div>
 
               <div className="od-actions">
-                <button className="od-btn od-btn--accent od-btn--big" onClick={() => tryOn()} disabled={render.status === 'working'}>
-                  <Sparkles size={18} /> {current ? 'Пересобрать' : 'Примерить на мне'}
-                </button>
-                <button className="od-btn od-btn--line" onClick={() => {
+                {canGenerate && (
+                  <button className="od-btn od-btn--accent od-btn--big" onClick={() => tryOn()} disabled={render.status === 'working'}>
+                    <Sparkles size={18} /> {current ? 'Пересобрать' : 'Примерить на мне'}
+                  </button>
+                )}
+                <button className={canGenerate ? 'od-btn od-btn--line' : 'od-btn od-btn--accent od-btn--big'} onClick={() => {
                   const r = saveLook();
                   if (r) say(r.existed ? 'Образ обновлён' : `${r.look.name} сохранён`);
-                }}>Сохранить</button>
+                }}>{canGenerate ? 'Сохранить' : <><Heart size={18} /> Сохранить образ</>}</button>
                 <button className="od-round" onClick={wearToday} aria-label="Надел сегодня" title="Надел сегодня"><CalendarCheck size={17} /></button>
                 <button className="od-round" onClick={poster} aria-label="Постер для сторис" title="Постер для сторис"><ImageIcon size={17} /></button>
               </div>
-              {draftOnly && stage === 'me' && <p className="od-note">черновик · генерация включится на маке с локальной моделью</p>}
             </section>
 
             <section className="od-shelf" aria-label="Шкаф">
@@ -487,8 +518,6 @@ export function Closet() {
         <span>всё хранится на этом устройстве</span>
         <span className="od-foot__keys">R — случайный образ · ⌘Z — назад</span>
       </footer>
-
-      <button className="od-fab" onClick={() => setOpen({ kind: 'add', files: [] })} aria-label="Добавить вещи"><Plus size={22} /></button>
 
       {dragging && <div className="od-dropzone"><p className="od-h1">КИДАЙ</p><p className="od-label">добавлю в шкаф</p></div>}
       {toast && <div className="od-toast" role="status">{toast}</div>}

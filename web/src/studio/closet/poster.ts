@@ -18,7 +18,7 @@ async function draw(ctx: CanvasRenderingContext2D, picture: Picture, x: number, 
   bitmap.close();
 }
 
-export async function makePoster(opts: { title: string; items: ClosetItem[]; render?: Blob; accent: string }): Promise<Blob> {
+export async function makePoster(opts: { title: string; items: ClosetItem[]; render?: Blob; onMe?: boolean; accent: string }): Promise<Blob> {
   const W = 1080;
   const H = 1920;
   const c = document.createElement('canvas');
@@ -91,7 +91,7 @@ export async function makePoster(opts: { title: string; items: ClosetItem[]; ren
   ctx.fillStyle = '#0B0B0B';
   ctx.font = mono(22);
   ctx.textAlign = 'center';
-  ctx.fillText(opts.render ? 'НА МНЕ' : 'ОБРАЗ', W - 182, H - 88);
+  ctx.fillText(opts.onMe ? 'НА МНЕ' : 'ОБРАЗ', W - 182, H - 88);
 
   return new Promise((resolve, reject) => c.toBlob(b => (b ? resolve(b) : reject(new Error('Не удалось сделать постер'))), 'image/png'));
 }

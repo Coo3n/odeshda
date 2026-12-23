@@ -125,7 +125,8 @@ export function PosterSheet({ poster, onClose }: { poster: Blob; onClose: () => 
       <img className="od-poster" src={url} alt="Постер образа" />
       <footer className="od-sheet__foot">
         <span className="od-muted">Зажми или нажми правой кнопкой, чтобы сохранить</span>
-        <a className="od-btn" href={url} download="obraz.png">Скачать</a>
+        {/* Внутри чужой страницы браузер не даёт скачивать файлы, поэтому кнопки там нет. */}
+        {window.self === window.top && <a className="od-btn" href={url} download="obraz.png">Скачать</a>}
       </footer>
     </Sheet>
   );

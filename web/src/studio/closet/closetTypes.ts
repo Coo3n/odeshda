@@ -53,6 +53,8 @@ export interface Look {
   selection: Selection;
   /** Готовые картинки образа на пользователе по ракурсам. */
   renders: Partial<Record<Angle, Blob>>;
+  /** Снимок образа на 3D-модели для карточки. */
+  cover?: Blob;
   favorite: boolean;
   createdAt: number;
   occasions?: Occasion[];
